@@ -1,6 +1,6 @@
-# trainingstagebuch
+# No gym. No excuses. Use what you have.
 
-Gym- und Aktivitäten-Tracker als installierbare Web-App. Läuft offline, alle Daten bleiben auf dem Gerät.
+Training für zu Hause, mit Gym- und Aktivitäten-Tracker, als installierbare Web-App. Läuft offline, alle Daten bleiben auf dem Gerät.
 
 ## Installieren (iPhone)
 
@@ -12,4 +12,4 @@ Gym- und Aktivitäten-Tracker als installierbare Web-App. Läuft offline, alle D
 - Im Hauptordner liegt die fertige App (erzeugt, nicht von Hand ändern).
 - `quelle/index.html` und `quelle/src/` sind der Quelltext. `python3 quelle/src/build.py <Schriftenordner>` baut die App nach `quelle/app/`; der Schriftenordner enthält die entpackten npm-Pakete `@fontsource/barlow` und `@fontsource/barlow-semi-condensed` 6.0.0 als `fontsource-barlow-6.0.0/` und `fontsource-barlow-semi-condensed-6.0.0/`. Den Inhalt danach in den Hauptordner kopieren.
 
-Bild- und Schriftlizenzen: siehe `QUELLEN.txt`.
+Bild-, Schrift- und Modelllizenzen: siehe `QUELLEN.txt`.
