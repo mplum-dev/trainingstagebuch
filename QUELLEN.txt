@@ -1,0 +1,2 @@
+Übungszeichnungen: Everkinetic, https://github.com/everkinetic/data, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/deed.de), zugeschnitten und freigestellt. Die bearbeiteten Bilder stehen unter derselben Lizenz.
+Schriften: Barlow und Barlow Semi Condensed, SIL Open Font License, siehe fonts/.
