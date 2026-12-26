@@ -30,7 +30,9 @@ window.claude={use:async n=>await ready?{db,user:{id:async()=>'ich'},downloads:{
 const str=(x,n=300)=>typeof x=='string'&&x.length<=n,num=x=>typeof x=='number'&&isFinite(x)&&x>=0;
 const okEntry=e=>e&&str(e.name,60)&&num(e.start)&&(e.note==null||str(e.note))&&(e.type=='act'?num(e.min)&&num(e.km)&&str(e.int,20):e.type=='gym'&&num(e.end)&&Array.isArray(e.ex)&&e.ex.every(x=>str(x?.n,60)&&Array.isArray(x.sets)&&x.sets.length&&x.sets.every(s=>num(s?.w)&&num(s.r))));
 const okPlan=p=>p&&str(p.name,60)&&Array.isArray(p.ex)&&p.ex.every(n=>str(n,60))&&(p.t==null||Array.isArray(p.t)&&p.t.every(t=>str(t,20)));
-const okSet=s=>s&&num(s.goal)&&s.goal>=1&&s.goal<=8&&num(s.rest)&&(s.prog==null||str(s.prog,60));
+const okHome=h=>h==null||Array.isArray(h.have)&&h.have.every(x=>/^(stuhl|sofa|bank|tisch|wand|treppe|handtuch|rucksack|flaschen)$/.test(x))&&/^(ganz|beine|arme|ruecken|bauch|puls)$/.test(h.goal)&&[5,10,20,30].includes(h.min)&&[1,2,3].includes(h.lv)&&typeof h.adj=='number'&&Math.abs(h.adj)<=15;
+const okVids=v=>v==null||Array.isArray(v)&&v.length<=20&&v.every(x=>str(x?.t,80)&&str(x.u,600)&&x.u.startsWith('https://'));
+const okSet=s=>s&&num(s.goal)&&s.goal>=1&&s.goal<=8&&num(s.rest)&&(s.prog==null||str(s.prog,60))&&okHome(s.home)&&okVids(s.vids);
 const root='data/users/ich/lists/';
 addEventListener('DOMContentLoaded',()=>{
   const $=i=>document.getElementById(i),say=t=>$('bkm').textContent=t;
