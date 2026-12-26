@@ -14,16 +14,16 @@ s=re.sub(r'<meta name="claude:search"[^>]*>\n','',s);s=re.sub(r'<link rel="style
 r('initial-scale=1">','''initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="No Excuses"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffd21f"><meta name="description" content="Training mit dem, was du zu Hause hast">
+<meta name="theme-color" content="#191512"><meta name="description" content="Training mit dem, was du zu Hause hast">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png?v=4"><link rel="icon" href="icons/icon-192.png?v=4">
 <script src="local.js"></script>''')
 r('<style>\n','<style>\n'+css)
-r('</style></head>','''header{padding-top:env(safe-area-inset-top,0px)}.wrap{padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
-#inst{background:var(--k);color:#fff;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px}
+r('</style></head>','''#bk{height:calc(54px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}.wrap{padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+body:not([data-v=zuhause]) #inst{display:none}#inst{margin-top:26px;background:var(--soft);border-radius:12px;padding:14px 16px}
 @media(max-width:759px){body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}#rest{bottom:calc(62px + env(safe-area-inset-bottom,0px))}#toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}body:has(#rest:not([hidden])) #toast{bottom:calc(134px + env(safe-area-inset-bottom,0px))}}
 button{touch-action:manipulation}
 </style></head>''')
-r('<header><div class="wrap">','<p id="inst" hidden>Zum Installieren unten in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“. Trag deine Trainings erst in der installierten App ein, sie hat einen eigenen Speicher.</p><header><div class="wrap">')
+r('</section></main>','</section><p id="inst" hidden>Zum Installieren unten in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“. Trag deine Trainings erst in der installierten App ein, sie hat einen eigenen Speicher.</p></main>')
 r('<div id="hl"></div></section>','<div id="hl"></div><div style="border-top:1.5px solid var(--line);padding-top:20px;display:grid;gap:10px"><h3>Sicherung</h3><p class="sm dim">Deine Daten liegen nur auf diesem Gerät. Löschst du die App, sind sie weg. Sichere sie ab und zu, zum Beispiel in iCloud Drive.</p><div class="row"><button id="bks">Sicherung erstellen</button><button id="bkl">Sicherung laden</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><p id="bkm" class="sm" role="status"></p></div></section>')
 r('Speichern ist in dieser Ansicht nicht möglich. Melde dich bei Claude an, sonst gehen Einträge beim Schließen verloren.','Speichern ist gerade nicht möglich, zum Beispiel im privaten Modus. Einträge gehen beim Schließen verloren.')
 open(A+'/index.html','w').write(s)

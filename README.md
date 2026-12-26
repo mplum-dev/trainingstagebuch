@@ -1,6 +1,6 @@
 # No gym. No excuses. Use what you have.
 
-Training für zu Hause, mit Gym- und Aktivitäten-Tracker, als installierbare Web-App. Läuft offline, alle Daten bleiben auf dem Gerät. Nur für den Bitcoin-Kurs fragt die App CoinGecko oder Kraken ab, und erst, wenn eine Menge eingetragen ist. Die Menge selbst wird nicht übertragen.
+Training für zu Hause, mit Gym- und Aktivitäten-Tracker, als installierbare Web-App. Läuft offline, alle Daten bleiben auf dem Gerät. Nur für den Bitcoin-Kurs in der Leiste ganz oben fragt die App CoinGecko oder Kraken ab. Eine eingetragene Bitcoin-Menge wird dabei nicht übertragen.
 
 ## Installieren (iPhone)
 
