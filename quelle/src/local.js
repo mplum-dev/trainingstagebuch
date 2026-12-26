@@ -24,7 +24,7 @@ const save=async({filename,data})=>{
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))return navigator.share({files:[f]});
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 };
-window.claude={use:async n=>await ready?{db,user:{id:async()=>'ich'},downloads:{save}}[n]??null:null};
+window.claude={local:true,use:async n=>await ready?{db,user:{id:async()=>'ich'},downloads:{save}}[n]??null:null};
 
 // Sicherung
 const str=(x,n=300)=>typeof x=='string'&&x.length<=n,num=x=>typeof x=='number'&&isFinite(x)&&x>=0;
@@ -32,7 +32,8 @@ const okEntry=e=>e&&str(e.name,60)&&num(e.start)&&(e.note==null||str(e.note))&&(
 const okPlan=p=>p&&str(p.name,60)&&Array.isArray(p.ex)&&p.ex.every(n=>str(n,60))&&(p.t==null||Array.isArray(p.t)&&p.t.every(t=>str(t,20)));
 const okHome=h=>h==null||Array.isArray(h.have)&&h.have.every(x=>/^(stuhl|sofa|bett|bank|tisch|wand|treppe|handtuch|rucksack|flaschen)$/.test(x))&&/^(ganz|beine|arme|ruecken|bauch|puls)$/.test(h.goal)&&[5,10,20,30].includes(h.min)&&[1,2,3].includes(h.lv)&&typeof h.adj=='number'&&Math.abs(h.adj)<=15;
 const okVids=v=>v==null||Array.isArray(v)&&v.length<=20&&v.every(x=>str(x?.t,80)&&str(x.u,600)&&x.u.startsWith('https://'));
-const okSet=s=>s&&num(s.goal)&&s.goal>=1&&s.goal<=8&&num(s.rest)&&(s.prog==null||str(s.prog,60))&&okHome(s.home)&&okVids(s.vids);
+const okBtc=b=>b==null||num(b.a)&&b.a<=21e6&&(b.h==null||typeof b.h=='boolean');
+const okSet=s=>s&&num(s.goal)&&s.goal>=1&&s.goal<=8&&num(s.rest)&&(s.prog==null||str(s.prog,60))&&okHome(s.home)&&okVids(s.vids)&&okBtc(s.btc);
 const root='data/users/ich/lists/';
 addEventListener('DOMContentLoaded',()=>{
   const $=i=>document.getElementById(i),say=t=>$('bkm').textContent=t;
