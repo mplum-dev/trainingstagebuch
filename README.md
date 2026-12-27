@@ -13,3 +13,7 @@ Training für zu Hause, mit Gym- und Aktivitäten-Tracker, als installierbare We
 - `quelle/index.html` und `quelle/src/` sind der Quelltext. `python3 quelle/src/build.py <Schriftenordner>` baut die App nach `quelle/app/`; der Schriftenordner enthält die entpackten npm-Pakete `@fontsource/barlow` und `@fontsource/barlow-semi-condensed` 6.0.0 als `fontsource-barlow-6.0.0/` und `fontsource-barlow-semi-condensed-6.0.0/`. Den Inhalt danach in den Hauptordner kopieren.
 
 Bild-, Schrift- und Modelllizenzen: siehe `QUELLEN.txt`.
+
+## Tagescoach
+
+Im Ordner `tagescoach/` liegt eine eigene, unabhängige App: Sie fragt morgens Schlaf, Energie, Arbeit und Termine ab und schlägt daraus Pausen, Feierabend, Sport und Schlafenszeit vor. Kein Build nötig. Die Regeln stehen in `tagescoach/plan.js`, die Daten bleiben auf dem Gerät. Über GitHub Pages ist sie unter `…/tagescoach/` erreichbar.

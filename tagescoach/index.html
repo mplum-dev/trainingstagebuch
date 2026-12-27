@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Tagescoach</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Plant Arbeit, Pausen, Sport und Feierabend passend zu deinem Tag">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tagescoach"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#12373d">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1f23);--ink:light-dark(#12302f,#eaf4f2);--dim:light-dark(#506a6b,#a3bcbc);--line:light-dark(#d6e2e0,#2a474c);--soft:light-dark(#eef5f3,#15323a);--deep:#12373d;--sun:#ffc845;--sport:light-dark(#c8401f,#ff8f6e);--work:light-dark(#2f6f8f,#8cc9e6);--ok:light-dark(#17734a,#6bdba4)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.12;font-weight:700;text-wrap:balance}h2{font-size:24px;line-height:1.2}h3{font-size:18px}
+.w{max-width:680px;margin:auto;padding-inline:max(18px,env(safe-area-inset-left,0px)) max(18px,env(safe-area-inset-right,0px))}
+header{background:var(--deep);color:#fff;padding:calc(22px + env(safe-area-inset-top,0px)) 0 24px}header .w{display:grid;gap:8px}header p{color:#c6dcdb}
+#bar{position:relative;height:34px;margin-top:14px;border-radius:10px;background:#ffffff1f;overflow:hidden}#bar i{position:absolute;inset-block:0}#bar .work{background:#5fa8c9}#bar .rest{background:#12373d99}#bar .ev{background:#d9e6e5}#bar .s{background:#ff7d59}#bar .now{width:4px;background:var(--sun)}
+#key{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:#c6dcdb}#key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+main{display:grid;gap:26px;padding-block:26px calc(40px + env(safe-area-inset-bottom,0px))}
+button,input{font:inherit;color:inherit;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+button{cursor:pointer;padding:8px 16px;font-weight:600;touch-action:manipulation}button:hover{border-color:var(--ink)}
+.p{background:var(--sun);border-color:var(--sun);color:#12302f}.big{padding:13px 22px;font-size:18px}.t{border-color:transparent;background:none;color:var(--dim);padding-inline:8px}
+input{padding:8px 12px;width:100%}input::placeholder{color:var(--dim);opacity:1}input[type=time]{-webkit-appearance:none;appearance:none}input::-webkit-calendar-picker-indicator{display:none}
+:focus-visible{outline:3px solid var(--work);outline-offset:2px}
+label{display:grid;gap:5px;font-weight:600;font-size:15px}label input{font-weight:400;font-size:17px}
+.q{display:grid;gap:10px}.chips,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.sb{justify-content:space-between}.chips button{font-weight:500;padding-inline:14px}.chips [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}.wide{grid-column:1/-1}
+.dim{color:var(--dim)}.sm{font-size:15px}
+ol{list-style:none;margin:0;padding:0}li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;min-height:62px;padding:9px 0;border-bottom:1px solid var(--line)}
+li>b{width:56px;font-size:19px;font-variant-numeric:tabular-nums}li input{width:108px;font-weight:600}li strong{overflow-wrap:anywhere}li small{display:block;font-size:15px;color:var(--dim)}
+.s strong{color:var(--sport)}.stop strong{color:var(--work)}.past>b,.past strong{color:var(--dim);font-weight:500}li.now{background:var(--soft);margin-inline:-12px;padding-inline:12px;border-radius:12px;border-color:transparent}.x{width:46px;padding:0;font-size:22px;font-weight:400}.done{color:var(--ok);border-color:transparent}
+.box{background:var(--soft);border-radius:16px;padding:16px;display:grid;gap:8px}.warn{border:2px solid var(--sport)}
+.ck{display:flex;align-items:center;gap:10px;min-height:46px}.ck input{width:22px;height:22px;min-height:0;accent-color:var(--work)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;font-weight:600}
+</style></head><body>
+<header><div class="w"><h1 id="h"></h1><p id="hp"></p><div id="bar" role="img" hidden></div><div id="key" hidden><span><i style="background:#5fa8c9"></i>Arbeit</span><span><i style="background:#d9e6e5"></i>Termin</span><span><i style="background:#ff7d59"></i>Sport</span><span><i style="background:#ffc845"></i>Jetzt</span></div></div></header>
+<main class="w" id="m"></main><div id="toast" role="status" hidden></div>
+<script src="plan.js"></script><script src="app.js"></script></body></html>
