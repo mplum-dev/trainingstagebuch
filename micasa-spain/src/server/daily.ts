@@ -49,8 +49,8 @@ export async function applyRetention(admin: SupabaseClient, now = new Date()) {
   for (const p of profiles as { id: string; retention_months: number }[]) {
     const limit = new Date(now); limit.setUTCMonth(limit.getUTCMonth() - p.retention_months);
     const { data: docs } = await admin.from("documents").select("id, file_path").eq("user_id", p.id).lt("created_at", limit.toISOString());
-    const { data: proofs } = await admin.from("tax_declarations").select("proof_document_id").eq("user_id", p.id);
-    const keep = new Set(proofs?.map((x) => x.proof_document_id));
+    const { data: proofs } = await admin.from("tax_declarations").select("proof_document_id, input").eq("user_id", p.id);
+    const keep = new Set(proofs?.flatMap((x) => [x.proof_document_id, x.input?.filing?.own?.proof, x.input?.filing?.rental?.proof]));
     const old = (docs ?? []).filter((d) => !keep.has(d.id));
     if (!old.length) continue;
     const { error: fileError } = await admin.storage.from("documents").remove(old.map((d) => d.file_path));

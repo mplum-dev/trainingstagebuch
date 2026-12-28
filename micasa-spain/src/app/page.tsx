@@ -35,7 +35,7 @@ export default function Landing() {
           <div className="rise aspect-[4/5] overflow-hidden rounded-[2rem] [animation-delay:140ms] sm:aspect-[16/9]">
             <picture>
               <source media="(min-width: 640px)" srcSet={`${base}/demo/anlage-pool.jpg`} width={1932} height={985} />
-              {/* eslint-disable-next-line @next/next/no-img-element -- zwei Bildausschnitte je nach Breite, ohne Bildserver */}
+              { }
               <img src={`${base}/demo/anlage-abend.jpg`} alt={t("l.heroAlt")} width={1288} height={1610} fetchPriority="high" className="size-full object-cover" />
             </picture>
           </div>

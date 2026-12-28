@@ -1,5 +1,5 @@
 "use client";
-import { ArrowLeft, ExternalLink, Printer } from "lucide-react";
+import { ArrowLeft, Check, Printer } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type ReactNode } from "react";
@@ -8,13 +8,13 @@ import { useToast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox, Input, Select } from "@/components/ui/form";
-import { UploadButton } from "@/components/upload-button";
 import { useData } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
 import { date, money, parseAmount, percent, today } from "@/lib/logic";
 import { PLANS } from "@/lib/plans";
+import { filingParts } from "@/lib/tax/filing";
 import { calculate210, ownedDays, rentalWindow, validate210, type InputError, type Modelo210Input } from "@/lib/tax/modelo210";
-import { COUNTRIES, EEA, PORTAL_URL, SUPPORTED_YEARS, TAX_RULES } from "@/lib/tax/rules";
+import { COUNTRIES, EEA, SUPPORTED_YEARS, TAX_RULES } from "@/lib/tax/rules";
 import type { Property, TaxDeclaration } from "@/lib/types";
 import type { MessageKey } from "@/messages";
 
@@ -101,7 +101,9 @@ function Steps({ property: p, year, saved }: { property: Property; year: number;
     const result = to === LAST && !errors.length ? calculate210(year, input) : null;
     // Jeder Schritt wird gespeichert, damit man später weitermachen kann.
     const ok = await attempt(() => save("tax_declarations", {
-      ...(saved ? { id: saved.id } : { property_id: p.id, tax_year: year }), step: to, input, result,
+      ...(saved ? { id: saved.id } : { property_id: p.id, tax_year: year }), step: to, result,
+      // Geänderte Angaben machen eine begonnene Abgabe ungültig.
+      input: { ...input, filing: undefined },
       rules_version: result?.rules_version ?? null, status: result ? "prepared" : "draft", updated_at: new Date().toISOString(),
     }));
     setBusy(false);
@@ -110,7 +112,7 @@ function Steps({ property: p, year, saved }: { property: Property; year: number;
   const back = () => { setShow(false); if (step === 1) router.push("/app/tax/modelo-210"); else setStep(step - 1); };
 
   // Ergebnis immer aus den gespeicherten Angaben neu rechnen, damit nie ein veralteter Stand angezeigt wird.
-  if (step === LAST && saved && !errors.length) return <Summary p={p} year={year} input={input} saved={saved} onBack={() => setStep(1)} />;
+  if (step === LAST && saved && !errors.length) return <Summary p={p} year={year} input={saved.input} saved={saved} onBack={() => setStep(1)} />;
   const title = `tax.s${Math.min(step, 5)}` as MessageKey;
   return (
     <Frame step={step} title={t(title)}>
@@ -165,21 +167,14 @@ function NumberInput({ value, onValue, decimal, integer, ...props }: { label: st
 
 function Summary({ p, year, input, saved, onBack }: { p: Property; year: number; input: Modelo210Input; saved: TaxDeclaration; onBack: () => void }) {
   const { t, locale } = useI18n();
-  const { snap, save, addDocument } = useData();
-  const { attempt } = useToast();
   const r = calculate210(year, input), rules = TAX_RULES[year], now = today();
   const m = (n: number) => money(n, locale), pct = (n: number) => percent(n, locale);
-  const proof = snap.documents.find((d) => d.id === saved.proof_document_id);
   const rows: [string, string][] = [
     [t("tax.lBase"), m(r.imputation_base)], [t("tax.lPct"), pct(r.imputation_rate)], [t("tax.lShare"), pct(input.ownership_percent! / 100)],
     [t("tax.lDays"), `${r.own_use_days} / ${r.year_days}`], [t("tax.lIncome"), m(r.imputed_income)], [t("tax.lRate"), pct(r.rate)], [t("tax.lOwnTax"), m(r.own_use_tax)],
     ...(r.rental_income > 0 ? [[t("tax.lRental"), m(r.rental_income)], [t("tax.lExpenses"), m(r.rental_expenses)], [t("tax.lRentalTax"), m(r.rental_tax)]] as [string, string][] : []),
   ];
-  const setStatus = (status: "filed" | "prepared") => attempt(async () => {
-    await save("tax_declarations", { id: saved.id, status, updated_at: new Date().toISOString() });
-    const task = snap.tasks.find((x) => x.source_key === `m210:${p.id}:${year}`);
-    if (task) await save("tasks", { id: task.id, done_at: status === "filed" ? new Date().toISOString() : null });
-  }, t("c.saved"));
+  const parts = filingParts(r);
   const rental = r.rental_income > 0 ? rentalWindow(r) : null;
   const debit = (until?: string) => until && now <= until && <p className="mt-1 text-muted">{t("tax.debit", { date: date(until, locale) })}</p>;
   const period = (label: string, w: { from: string; to: string }, extra?: ReactNode) => <div><p className="text-muted">{label}</p><p className="num text-lg font-medium">{t("tax.period", { from: date(w.from, locale), to: date(w.to, locale) })}</p>{now > w.to && saved.status !== "filed" ? <p className="mt-1 text-danger">{t("tax.missed")}</p> : extra}</div>;
@@ -194,15 +189,11 @@ function Summary({ p, year, input, saved, onBack }: { p: Property; year: number;
         </Card>
         <Card className="grid gap-4">{r.own_use_days > 0 && period(t("tax.deadline"), rules.ownUse, debit(rules.ownUse.directDebitUntil))}{rental && period(t("tax.deadlineRental"), rental, debit(rental.directDebitUntil))}{r.rental_income > 0 && !rules.rental && <p className="text-warn">{t("tax.rentalLegacy")}</p>}</Card>
         <Card><h2 className="text-xl">{t("tax.how")}</h2><dl className="num mt-3 divide-y">{rows.map(([a, b]) => <div key={a} className="flex justify-between gap-4 py-2.5"><dt className="text-muted">{a}</dt><dd className="font-medium">{b}</dd></div>)}</dl></Card>
-        <Card className="no-print">
-          <h2 className="text-xl">{t("tax.portalTitle")}</h2><ol className="mt-3 grid list-decimal gap-2 pl-5 marker:text-green">{(["tax.p1", "tax.p2", "tax.p3"] as const).map((k) => <li key={k}>{t(k)}</li>)}</ol>
-          <div className="mt-5 flex flex-wrap gap-2">
-            <Button asChild><a href={PORTAL_URL} target="_blank" rel="noopener noreferrer">{t("tax.portal")}<ExternalLink aria-hidden /></a></Button>
+        <Card className="no-print bg-tint">
+          <h2 className="text-xl">{t("fil.start")}</h2><p className="mt-2">{t("fil.startText")}{parts.length > 1 && ` ${t("fil.two")}`}</p>
+          <div className="mt-5 grid justify-items-start gap-3">
+            {parts.map((part) => { const g = input.filing?.[part]; return <Button key={part} asChild size="lg" variant={g?.filed ? "secondary" : "default"}><Link href={`/app/tax/filing?id=${saved.id}&part=${part}`}>{g?.filed && <Check aria-hidden />}{t(`fil.${part}`)}: {t(g?.filed ? "tax.filed" : g?.step ? "fil.resume" : "fil.start")}</Link></Button>; })}
             <Button variant="secondary" onClick={() => print()}><Printer aria-hidden />{t("tax.print")}</Button>
-          </div>
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-t pt-5">
-            {proof ? <Button asChild variant="link"><Link href={`/app/documents/view?id=${proof.id}`}>{proof.title}</Link></Button> : <UploadButton variant="secondary" label={t("tax.proof")} onFile={(f) => attempt(async () => { const d = await addDocument(f, p.id); await save("documents", { id: d.id, category: "tax" }); await save("tax_declarations", { id: saved.id, proof_document_id: d.id }); }, t("c.saved"))} />}
-            {saved.status === "filed" ? <Button variant="ghost" onClick={() => setStatus("prepared")}>{t("tax.reopen")}</Button> : <Button variant="secondary" onClick={() => setStatus("filed")}>{t("tax.markFiled")}</Button>}
           </div>
         </Card>
         <Card><h2 className="text-xl">{t("tax.sources")}</h2><ul className="mt-2">{rules.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center py-1 text-green underline underline-offset-4">{s.title}</a></li>)}</ul></Card>

@@ -15,6 +15,16 @@ export const SOURCES = {
 } satisfies Record<string, Source>;
 
 export const PORTAL_URL = `${AEAT}/procedimientoini/GF00.shtml`;
+const HELP = `${AEAT}/ayuda/consultas-informaticas/presentacion-declaraciones-ayuda-tecnica/modelo-210`;
+/** Amtliche Formulare und Anleitungen für die Abgabe, geprüft am 28.12.2026 */
+export const FILING_LINKS = {
+  online: { form: "https://www1.agenciatributaria.gob.es/wlpl/OV17-M210/index.zul", help: `${HELP}/presentacion-electronica-modelo-210.html` },
+  paper: { form: "https://www2.agenciatributaria.gob.es/wlpl/OV17-M210/index.zul", help: `${HELP}/formulario-modelo-210-presentacion-papel.html` },
+  payment: `${AEAT}/todas-gestiones/impuestos-tasas/impuesto-sobre-renta-no-residentes/modelo-210-irnr______a-no-residentes-permanente_/formas-presentacion-pago-modelo-210.html`,
+  changes2027: `${AEAT}/todas-gestiones/impuestos-tasas/impuesto-sobre-renta-no-residentes/modelo-210-irnr______a-no-residentes-permanente_/nota-informativa-general-sobre-modificaciones-2027.html`,
+};
+/** Ab diesem Abgabetag gilt das Formular mit den neuen Feldern der Orden HAC/623/2026, auch für ältere Jahre. */
+export const NEW_FORM_FROM = "2027-01-01";
 
 export type TaxRules = {
   year: number;

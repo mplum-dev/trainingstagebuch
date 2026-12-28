@@ -42,7 +42,24 @@ test("Modelo 210 von Anfang bis Zusammenfassung", async ({ page }) => {
   await expect(page.getByText(/bis 31\.12\.2026/)).toBeVisible();
   await page.reload();
   await expect(page.getByTestId("total")).toHaveText(/^190,00\s€$/);
+
+  // Begleitete Abgabe ohne elektronische Anmeldung, mit Überweisung aus dem Ausland
+  await page.getByRole("link", { name: /Eigennutzung: Schritt für Schritt/ }).click();
+  await expect(page.getByRole("button", { name: "Weiter" })).toBeDisabled();
+  await box(page, /Ohne elektronische Anmeldung/); await next(page);
+  await expect(page.getByText("Ihre spanische Steuernummer")).toBeVisible(); await next(page);
+  await expect(page.getByRole("link", { name: "Formular öffnen" })).toHaveAttribute("href", /^https:\/\/www2\.agenciatributaria\.gob\.es\//); await next(page);
+  await expect(page.getByText("Base imponible [4]").locator("..")).toContainText("1000,00");
+  const ticks = page.getByRole("checkbox");
+  for (let i = 0, n = await ticks.count(); i < n; i++) await ticks.nth(i).check();
+  await next(page);
+  await expect(page.getByText("Lastschrift", { exact: true })).toHaveCount(0);
+  await box(page, /Überweisung aus dem Ausland/);
+  await expect(page.getByText(/muss bis 31\.12\.2026 angekommen sein/)).toBeVisible();
+  await next(page);
+  await page.reload();
   await page.getByRole("button", { name: "Als abgegeben markieren" }).click();
+  await expect(page.getByRole("heading", { name: "Geschafft" })).toBeVisible();
   await page.goto("/app/tax");
   await expect(page.getByText("Abgegeben", { exact: true })).toBeVisible();
 });

@@ -1,3 +1,4 @@
+import type { Filing } from "./filing";
 import { EEA, TAX_RULES } from "./rules";
 
 export type Modelo210Input = {
@@ -16,6 +17,8 @@ export type Modelo210Input = {
   days_rented?: number;
   rental_income?: number;
   rental_expenses?: number;
+  /** Stand der begleiteten Abgabe, je Formular */
+  filing?: Filing;
 };
 
 export type Modelo210Result = {

@@ -19,6 +19,17 @@ Stand 28.12.2026. **Noch nicht von einer Steuerberatung abgenommen.** Alle Werte
 
 Die Berichtigung [BOE-A-2026-14499](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-14499) ändert nur eine Feldposition im Modelo 296, keine Fristen.
 
+## Begleitete Abgabe
+
+`src/lib/tax/filing.ts` füllt die Feldwerte, `src/app/app/tax/filing/page.tsx` führt durch Formular, Zahlung und Nachweis. Quellen: Instrucciones, [Formas de presentación y pago](https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-renta-no-residentes/modelo-210-irnr______a-no-residentes-permanente_/formas-presentacion-pago-modelo-210.html), die Bedienhilfen beider Formulare und Art. 14 der Orden EHA/3316/2010.
+
+- Abgaben ab 1.1.2027 zeigen die neuen Felder (Tage, Anteil, Schlüssel der Katasterreferenz), auch für ältere Steuerjahre.
+- Überweisung: Es zählt der Eingang. Zahlungskennung allein im Verwendungszweck, 30 Tage gültig, Konto nicht bei einer spanischen „entidad colaboradora“.
+- Eigennutzung und Vermietung sind zwei Formulare. Für Mieten vor 2026 gibt es keine Anleitung.
+- Die App sendet nichts ab. Steuernummern, Geburtsdaten und IBAN fragt sie nicht ab.
+- Das amtliche Formular selbst wurde nicht ausgefüllt, nur die Anleitungen gelesen. Vor dem Livegang einmal bis „Validar declaración“ mit einer Steuerberatung durchspielen.
+- Im amtlichen Beispiel 2 steht 125,60 €, rechnerisch sind es 125,609 €. Die App rundet auf 125,61 €. Die Rundung ist zu klären.
+
 ## Offene Fragen für die Steuerberatung
 
 1. Ab 2027 gilt eine Staffel von 1,1 bis 3 %. Unklar ist, wie sie bei Nichtresidenten wirkt. 2027 ist deshalb gesperrt.
