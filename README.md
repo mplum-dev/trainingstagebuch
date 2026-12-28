@@ -25,3 +25,12 @@ Im Ordner `rotkehlchen/` liegt eine eigene Zyklus-App: Jahres- und Monatskalende
 ## MiCasa Spain
 
 Im Ordner `micasa-spain/` liegt eine eigene App für Eigentümer von Immobilien in Spanien: Übersicht, Dokumente, Fristen, Kosten und Vorbereitung des Modelo 210. Sie braucht einen Server (Next.js und Supabase) und läuft nicht über GitHub Pages, nur ihre Demo liegt als fertiger Build in `micasa/`. Stand: MVP in Entwicklung, siehe `micasa-spain/README.md`.
+
+## Vorfahrt
+
+Im Ordner `vorfahrt/` liegt eine eigene App für Kundenbesuche im Vertrieb. Vorher: Termine der nächsten 14 Tage und Kundendaten aus Salesforce aufs Gerät laden (oder einen Bericht als CSV importieren), offline lesen oder vorlesen lassen. Vor Ort: Beobachtungen festhalten, Gespräch aufnehmen. Danach: transkribieren, Notizen erstellen, Protokoll und Aufgaben nach Bestätigung an Salesforce übergeben. Kein Build nötig. Mit Demodaten lässt sich alles ohne Zugang ansehen.
+
+- Daten und Aufnahmen liegen mit einem Code verschlüsselt auf dem Gerät. Eine Content Security Policy erlaubt nur Verbindungen zu Salesforce, Anthropic und OpenAI.
+- Salesforce braucht einmalig eine External Client App und eine CORS-Freigabe. Die Anleitung mit den passenden Adressen steht in der App unter Einstellungen.
+- Automatische Notizen brauchen eigene Schlüssel: OpenAI für das Transkript (`gpt-transcribe`), Claude für die Notizen.
+- `logic.js` enthält die Regeln, `app.js` Speicher, Schnittstellen und Oberfläche. `claude-sdk.js` ist das gebündelte Paket `@anthropic-ai/sdk` 1.25.0 (Lizenz liegt daneben). Schrift: Barlow, SIL Open Font License.
