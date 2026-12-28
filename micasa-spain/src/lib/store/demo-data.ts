@@ -37,7 +37,7 @@ export function demoSnapshot(now = today()): Snapshot {
       id: home, name: "Apartment Cala d’Or", address: "Avinguda de Mostra 1, 07660 Cala d’Or", municipality: "Santanyí",
       purchase_date: "2019-05-14", purchase_price: 285000, market_value: 372000, cadastral_reference: "0000000AA0000A0000AA", cadastral_value: 98400,
       cadastral_revision_year: 2009, ownership_percent: 50, size_sqm: 82, ownership_structure: "joint", rental_status: "own_use",
-      manager_contact: "", community_contact: "Administració Exemple\nhola@example.com", image_path: null, created_at: created,
+      manager_contact: "", community_contact: "Administració Exemple\nhola@example.com", image_path: "demo/anlage-pool.jpg", created_at: created,
     }],
     documents: [{
       id: letter, property_id: home, title: "Sonderumlage für die Fassade", file_path: "demo/carta-comunidad.png", mime_type: "image/png", size_bytes: 180000,

@@ -74,4 +74,4 @@ Der Demo-Build überschreibt auch `.next`. Danach vor `npm start` erneut `npm ru
 
 Weitere Unterlagen: [Produkt](docs/PRD.md), [Architektur](ARCHITECTURE.md), [Fahrplan](ROADMAP.md).
 
-Schrift: Instrument Sans, SIL Open Font License. Zeichnungen und Beispielbrief sind eigene, erfundene Inhalte.
+Schrift: Instrument Sans, SIL Open Font License. Zeichnungen und Beispielbrief sind eigene, erfundene Inhalte. Die Fotos der Apartmentanlage stammen vom Projektinhaber; Aufnahmedaten sind entfernt.

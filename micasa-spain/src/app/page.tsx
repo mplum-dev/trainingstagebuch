@@ -4,7 +4,6 @@ import Link from "next/link";
 import { PlanCards } from "@/components/plan-cards";
 import { PublicShell } from "@/components/public-shell";
 import { Button } from "@/components/ui/button";
-import { Villa } from "@/components/villa";
 import { enterDemo, supabaseConfigured } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
 import { money } from "@/lib/logic";
@@ -33,7 +32,13 @@ export default function Landing() {
               </div>
             </div>
           </div>
-          <div className="rise aspect-[4/5] overflow-hidden rounded-[2rem] [animation-delay:140ms] sm:aspect-[16/9]"><Villa label={t("l.heroAlt")} /></div>
+          <div className="rise aspect-[4/5] overflow-hidden rounded-[2rem] [animation-delay:140ms] sm:aspect-[16/9]">
+            <picture>
+              <source media="(min-width: 640px)" srcSet={`${base}/demo/anlage-pool.jpg`} width={1932} height={985} />
+              {/* eslint-disable-next-line @next/next/no-img-element -- zwei Bildausschnitte je nach Breite, ohne Bildserver */}
+              <img src={`${base}/demo/anlage-abend.jpg`} alt={t("l.heroAlt")} width={1288} height={1610} fetchPriority="high" className="size-full object-cover" />
+            </picture>
+          </div>
         </section>
 
         <section className="mx-auto mt-24 grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-16">
