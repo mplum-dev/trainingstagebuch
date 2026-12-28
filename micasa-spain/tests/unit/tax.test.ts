@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculate210, daysInYear, ownedDays, validate210, type Modelo210Input } from "@/lib/tax/modelo210";
+import { calculate210, daysInYear, ownedDays, rentalWindow, validate210, type Modelo210Input } from "@/lib/tax/modelo210";
 import { EEA, SUPPORTED_YEARS, TAX_RULES } from "@/lib/tax/rules";
 
 const base: Modelo210Input = { tax_country: "DE", residency_confirmed: true, ownership_percent: 100, ownership_confirmed: true, cadastral_value: 100000, revision_year: 2015 };
@@ -28,6 +28,12 @@ describe("Modelo 210", () => {
   });
   it("Verlust aus Vermietung mindert die Eigennutzung nicht", () => expect(calc({ days_rented: 10, rental_income: 100, rental_expenses: 900 })).toMatchObject({ rental_net: 0, rental_tax: 0 }));
   it("ganzjährig vermietet: keine Eigennutzung", () => expect(calc({ days_rented: 365, rental_income: 100 }).own_use_tax).toBe(0));
+  it("Frist für Mieten 2026 hängt davon ab, ob Steuer anfällt", () => {
+    const rent = { days_rented: 30, rental_income: 1000 };
+    expect(rentalWindow(calc(rent, 2026))).toEqual({ from: "2027-04-01", to: "2027-04-20", directDebitUntil: "2027-04-15" });
+    expect(rentalWindow(calc({ ...rent, rental_expenses: 1500 }, 2026))).toEqual({ from: "2027-01-01", to: "2027-01-20" });
+    expect(rentalWindow(calc(rent))).toBeNull();
+  });
   it("lehnt falsche oder unbestätigte Angaben ab", () => {
     const err = (x: Modelo210Input, y = 2025) => validate210(y, { ...base, ...x });
     expect(err({}, 2027)).toEqual(["year"]);

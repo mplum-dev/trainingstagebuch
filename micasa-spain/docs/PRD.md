@@ -21,7 +21,7 @@ Kostenlos 0 €, Premium 9,99 €, Premium Plus 19,99 € im Monat. Preise stamm
 
 - Gerechnet wird je Eigentümer, nicht je Paar.
 - Bei Miteigentum tragen alle denselben Katasterwert mit ihrem Anteil ein.
-- Mieteinnahmen bis 2025 werden nur geschätzt, weil dort je Quartal erklärt wurde.
+- Mieteinnahmen bis 2025 werden nur geschätzt, ohne Frist, weil die reguläre Abgabe vorbei ist.
 - Immobilien im Eigentum einer Gesellschaft sind bei der Steuer ausgeschlossen.
 
 ## Woran wir Erfolg messen

@@ -13,7 +13,7 @@ import { useData } from "@/lib/data";
 import { useI18n } from "@/lib/i18n";
 import { date, money, parseAmount, percent, today } from "@/lib/logic";
 import { PLANS } from "@/lib/plans";
-import { calculate210, ownedDays, validate210, type InputError, type Modelo210Input } from "@/lib/tax/modelo210";
+import { calculate210, ownedDays, rentalWindow, validate210, type InputError, type Modelo210Input } from "@/lib/tax/modelo210";
 import { COUNTRIES, EEA, PORTAL_URL, SUPPORTED_YEARS, TAX_RULES } from "@/lib/tax/rules";
 import type { Property, TaxDeclaration } from "@/lib/types";
 import type { MessageKey } from "@/messages";
@@ -180,6 +180,8 @@ function Summary({ p, year, input, saved, onBack }: { p: Property; year: number;
     const task = snap.tasks.find((x) => x.source_key === `m210:${p.id}:${year}`);
     if (task) await save("tasks", { id: task.id, done_at: status === "filed" ? new Date().toISOString() : null });
   }, t("c.saved"));
+  const rental = r.rental_income > 0 ? rentalWindow(r) : null;
+  const debit = (until?: string) => until && now <= until && <p className="mt-1 text-muted">{t("tax.debit", { date: date(until, locale) })}</p>;
   const period = (label: string, w: { from: string; to: string }, extra?: ReactNode) => <div><p className="text-muted">{label}</p><p className="num text-lg font-medium">{t("tax.period", { from: date(w.from, locale), to: date(w.to, locale) })}</p>{now > w.to && saved.status !== "filed" ? <p className="mt-1 text-danger">{t("tax.missed")}</p> : extra}</div>;
   return (
     <Frame step={LAST} title={t("tax.s6")}>
@@ -190,7 +192,7 @@ function Summary({ p, year, input, saved, onBack }: { p: Property; year: number;
           <p className="mt-3 text-sm text-muted">{t("tax.estimateNote", { version: r.rules_version })}</p>
           {r.own_use_tax_alternative !== null && <p className="mt-4 rounded-xl bg-warn-tint px-4 py-3 text-warn">{t("tax.alternative", { amount: m(r.own_use_tax_alternative) })}</p>}
         </Card>
-        <Card className="grid gap-4">{r.own_use_days > 0 && period(t("tax.deadline"), rules.ownUse, now <= rules.ownUse.directDebitUntil && <p className="mt-1 text-muted">{t("tax.debit", { date: date(rules.ownUse.directDebitUntil, locale) })}</p>)}{r.rental_income > 0 && rules.rental && period(t("tax.deadlineRental"), rules.rental)}{r.rental_income > 0 && !rules.rental && <p className="text-warn">{t("tax.rentalLegacy")}</p>}</Card>
+        <Card className="grid gap-4">{r.own_use_days > 0 && period(t("tax.deadline"), rules.ownUse, debit(rules.ownUse.directDebitUntil))}{rental && period(t("tax.deadlineRental"), rental, debit(rental.directDebitUntil))}{r.rental_income > 0 && !rules.rental && <p className="text-warn">{t("tax.rentalLegacy")}</p>}</Card>
         <Card><h2 className="text-xl">{t("tax.how")}</h2><dl className="num mt-3 divide-y">{rows.map(([a, b]) => <div key={a} className="flex justify-between gap-4 py-2.5"><dt className="text-muted">{a}</dt><dd className="font-medium">{b}</dd></div>)}</dl></Card>
         <Card className="no-print">
           <h2 className="text-xl">{t("tax.portalTitle")}</h2><ol className="mt-3 grid list-decimal gap-2 pl-5 marker:text-green">{(["tax.p1", "tax.p2", "tax.p3"] as const).map((k) => <li key={k}>{t(k)}</li>)}</ol>

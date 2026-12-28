@@ -112,3 +112,10 @@ export function calculate210(year: number, i: Modelo210Input): Modelo210Result {
     total: round(ownTax + rentalTax),
   };
 }
+
+type Window = { from: string; to: string; directDebitUntil?: string };
+/** Abgabefrist für Mieteinnahmen. Ohne Steuerbetrag (cuota cero) endet sie schon im Januar. */
+export function rentalWindow(r: Pick<Modelo210Result, "year" | "rental_tax">): Window | null {
+  const rental = TAX_RULES[r.year].rental;
+  return rental && (r.rental_tax > 0 ? rental.withTax : rental.withoutTax);
+}

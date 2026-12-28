@@ -1,6 +1,6 @@
 # Steuerregeln und Quellen
 
-Stand 28.12.2026. **Noch nicht von einer Steuerberatung abgenommen.** Die amtlichen Seiten ließen sich beim Erstellen nicht direkt öffnen; die Angaben stammen aus Textauszügen dieser Seiten in Suchergebnissen. Vor dem Livegang jede Zeile an der Quelle prüfen.
+Stand 28.12.2026. **Noch nicht von einer Steuerberatung abgenommen.** Alle Werte wurden an diesem Tag im Wortlaut der verlinkten amtlichen Seiten nachgelesen.
 
 | Regel | Wert | Quelle |
 |---|---|---|
@@ -12,12 +12,17 @@ Stand 28.12.2026. **Noch nicht von einer Steuerberatung abgenommen.** Die amtlic
 | Ausgabenabzug bei Vermietung | nur Länder mit 19 % | [Inmuebles arrendados](https://sede.agenciatributaria.gob.es/Sede/no-residentes/irnr-sin-establecimiento-permanente/cuestiones-especificas-sobre-tributacion-inmuebles/rendimientos-inmuebles-arrendados.html) |
 | Frist Eigennutzung bis Steuerjahr 2025 | ganzes Folgejahr, Lastschrift bis 23.12. | [Nota plazos](https://sede.agenciatributaria.gob.es/Sede/todas-gestiones/impuestos-tasas/impuesto-sobre-renta-no-residentes/modelo-210-irnr______a-no-residentes-permanente_/nota-modificaciones-plazos-presentacion-modelo-210.html) |
 | Frist Eigennutzung 2026 | 1.4. bis 31.12.2027, Lastschrift bis 23.12. | [Orden HAC/623/2026](https://www.boe.es/eli/es/o/2026/06/12/hac623) |
-| Frist Vermietung 2026, jährlich zusammengefasst, mit Zahlbetrag | 1.4. bis 20.4.2027 | ebenda |
+| Frist Vermietung 2026, jährlich zusammengefasst, mit Zahlbetrag | 1.4. bis 20.4.2027 | ebenda, dazu [Orden EHA/3316/2010](https://www.boe.es/buscar/act.php?id=BOE-A-2010-19707) |
+| Lastschrift dafür | 1.4. bis 15.4.2027 | ebenda |
+| Frist Vermietung 2026 ohne Steuerbetrag | 1.1. bis 20.1.2027 | ebenda |
+| Mieten jährlich zusammenfassen | für Mieten ab 2024 | Instrucciones, Nota plazos |
+
+Die Berichtigung [BOE-A-2026-14499](https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-14499) ändert nur eine Feldposition im Modelo 296, keine Fristen.
 
 ## Offene Fragen für die Steuerberatung
 
-1. Die Berichtigung BOE-A-2026-14499 zur Orden HAC/623/2026 wurde nicht geprüft.
-2. Ab 2027 gilt eine Staffel von 1,1 bis 3 %. Unklar ist, wie sie bei Nichtresidenten wirkt. 2027 ist deshalb gesperrt.
-3. Rundung, Nebenräume mit eigener Katasterreferenz und Doppelbesteuerungsabkommen sind nicht abgebildet.
-4. Zuschläge bei verspäteter Abgabe werden erwähnt, aber nicht berechnet.
+1. Ab 2027 gilt eine Staffel von 1,1 bis 3 %. Unklar ist, wie sie bei Nichtresidenten wirkt. 2027 ist deshalb gesperrt.
+2. Rundung, Nebenräume mit eigener Katasterreferenz und Doppelbesteuerungsabkommen sind nicht abgebildet.
+3. Zuschläge bei verspäteter Abgabe werden erwähnt, aber nicht berechnet.
+4. Für Vermietung gibt es noch keinen automatischen Hinweis in der Übersicht, nur für Eigennutzung.
 5. IBI und Müllgebühr: keine Termine hinterlegt, weil sie je Gemeinde und Jahr wechseln.
