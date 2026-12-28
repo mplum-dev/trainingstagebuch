@@ -1,0 +1,57 @@
+// Steuerregeln je Steuerjahr. Ein neues Jahr wird erst freigeschaltet, wenn seine Quellen geprüft sind.
+// Vor dem Livegang muss eine Steuerberatung die Regeln abnehmen (siehe docs/TAX_SOURCES.md).
+
+export type Source = { title: string; url: string };
+
+const AEAT = "https://sede.agenciatributaria.gob.es/Sede";
+export const SOURCES = {
+  instructions: { title: "Agencia Tributaria: Modelo 210, Instrucciones", url: `${AEAT}/todas-gestiones/impuestos-tasas/impuesto-sobre-renta-no-residentes/modelo-210-irnr______a-no-residentes-permanente_/instrucciones.html` },
+  rates: { title: "Agencia Tributaria: Tipos de gravamen en el IRNR", url: `${AEAT}/no-residentes/irnr-sin-establecimiento-permanente/tipos-gravamen-irnr-sin-establecimiento-permanente.html` },
+  rental: { title: "Agencia Tributaria: Rendimientos de inmuebles arrendados", url: `${AEAT}/no-residentes/irnr-sin-establecimiento-permanente/cuestiones-especificas-sobre-tributacion-inmuebles/rendimientos-inmuebles-arrendados.html` },
+  deadlines: { title: "Agencia Tributaria: Nota sobre plazos del modelo 210", url: `${AEAT}/todas-gestiones/impuestos-tasas/impuesto-sobre-renta-no-residentes/modelo-210-irnr______a-no-residentes-permanente_/nota-modificaciones-plazos-presentacion-modelo-210.html` },
+  order: { title: "BOE: Orden HAC/623/2026", url: "https://www.boe.es/eli/es/o/2026/06/12/hac623" },
+  rdl: { title: "BOE: Real Decreto-ley 29/2026", url: "https://www.boe.es/buscar/act.php?id=BOE-A-2026-20823" },
+} satisfies Record<string, Source>;
+
+export const PORTAL_URL = `${AEAT}/procedimientoini/GF00.shtml`;
+
+export type TaxRules = {
+  year: number;
+  version: string;
+  /** Anteil des Katasterwerts, der als Nutzwert gilt */
+  imputation: { standard: number; revised: number; revisedSinceYear: number; withoutCadastralShare: number };
+  rates: { general: number; eea: number };
+  /** Zeitraum für die Erklärung der Eigennutzung */
+  ownUse: { from: string; to: string; directDebitUntil: string };
+  /** Jährlich zusammengefasste Mieteinnahmen mit Zahlbetrag; null = altes Verfahren je Quartal, hier nicht abgebildet */
+  rental: { from: string; to: string } | null;
+  sources: Source[];
+};
+
+const imputation = { standard: 0.02, revised: 0.011, revisedSinceYear: 2012, withoutCadastralShare: 0.5 };
+const rates = { general: 0.24, eea: 0.19 };
+const base = [SOURCES.instructions, SOURCES.rates, SOURCES.rental];
+const legacy = (year: number): TaxRules => ({
+  year, version: `${year}.1`, imputation, rates,
+  ownUse: { from: `${year + 1}-01-01`, to: `${year + 1}-12-31`, directDebitUntil: `${year + 1}-12-23` },
+  rental: null,
+  sources: [...base, SOURCES.deadlines],
+});
+
+export const TAX_RULES: Record<number, TaxRules> = {
+  2023: legacy(2023),
+  2024: legacy(2024),
+  2025: legacy(2025),
+  2026: {
+    year: 2026, version: "2026.1", imputation, rates,
+    ownUse: { from: "2027-04-01", to: "2027-12-31", directDebitUntil: "2027-12-23" },
+    rental: { from: "2027-04-01", to: "2027-04-20" },
+    sources: [...base, SOURCES.deadlines, SOURCES.order, SOURCES.rdl],
+  },
+  // 2027 fehlt absichtlich: Das RDL 29/2026 führt eine Staffel ein. Wie sie bei Nichtresidenten wirkt, ist noch zu klären.
+};
+export const SUPPORTED_YEARS = Object.keys(TAX_RULES).map(Number).sort((a, b) => b - a);
+
+/** Länder mit 19 Prozent: EU, Island, Norwegen und Liechtenstein. Die Schweiz und Großbritannien gehören nicht dazu. */
+export const EEA = new Set("AT BE BG CY CZ DE DK EE FI FR GR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK IS NO LI".split(" "));
+export const COUNTRIES = [...EEA, "CH", "GB", "US", "CA", "AU", "AE"];

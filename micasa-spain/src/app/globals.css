@@ -1,0 +1,43 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Kalkputz, Pinie, Mittag: warmes Weiß, ein tiefes Grün, sonst Zurückhaltung */
+:root {
+  --bg: #f7f4ee; --surface: #fffefb; --sand: #ebe4d6; --line: #ddd5c5;
+  --ink: #17241e; --muted: #5d665f; --green: #17493a; --on-green: #f7f4ee; --tint: #dfe9e1;
+  --danger: #a3341f; --danger-tint: #f8e3dc; --warn: #7a5200; --warn-tint: #f6e8c8;
+  color-scheme: light;
+}
+.dark {
+  --bg: #0f1613; --surface: #17201c; --sand: #202b26; --line: #2f3c36;
+  --ink: #eef0e9; --muted: #a3afa7; --green: #9ccfb6; --on-green: #0f1f18; --tint: #20382e;
+  --danger: #ff9d86; --danger-tint: #3c211b; --warn: #eec67a; --warn-tint: #382c14;
+  color-scheme: dark;
+}
+@theme inline {
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-sand: var(--sand); --color-line: var(--line);
+  --color-ink: var(--ink); --color-muted: var(--muted); --color-green: var(--green); --color-on-green: var(--on-green); --color-tint: var(--tint);
+  --color-danger: var(--danger); --color-danger-tint: var(--danger-tint); --color-warn: var(--warn); --color-warn-tint: var(--warn-tint);
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 1.25rem;
+}
+@layer base {
+  *, ::before, ::after { border-color: var(--line); }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 1rem; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
+  h1, h2, h3 { font-weight: 600; line-height: 1.12; letter-spacing: -0.022em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button, [role="button"], select, label:has(input[type="file"]) { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  ::selection { background: var(--green); color: var(--on-green); }
+}
+@utility num { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  @keyframes rise { from { opacity: 0; translate: 0 10px; } }
+}
+@media print {
+  .no-print { display: none !important; }
+  :root, .dark { --bg: #fff; --surface: #fff; --ink: #000; --muted: #444; --line: #bbb; --green: #17493a; }
+  body { font-size: 11pt; }
+}

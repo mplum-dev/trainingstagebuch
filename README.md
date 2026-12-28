@@ -21,3 +21,7 @@ Im Ordner `tagescoach/` liegt eine eigene, unabhängige App: Sie fragt morgens S
 ## Rotkehlchen
 
 Im Ordner `rotkehlchen/` liegt eine eigene Zyklus-App: Jahres- und Monatskalender, Vorhersage von Periode und Eisprung, Tageseinträge (Blutung, Sex, Beschwerden, Stimmung, Temperatur, Tests), Analyse mit Mustern, Praxisbericht und Teilen mit dem Partner. Kein Build nötig. Die Rechenregeln stehen in `rotkehlchen/logic.js`. Einträge bleiben auf dem Gerät und lassen sich mit einem Code verschlüsseln, eine Content Security Policy sperrt Verbindungen zu fremden Servern. Die App ist kein Verhütungsmittel. Schrift: Bricolage Grotesque, SIL Open Font License.
+
+## MiCasa Spain
+
+Im Ordner `micasa-spain/` liegt eine eigene App für Eigentümer von Immobilien in Spanien: Übersicht, Dokumente, Fristen, Kosten und Vorbereitung des Modelo 210. Sie braucht einen Server (Next.js und Supabase) und läuft nicht über GitHub Pages, nur ihre Demo lässt sich statisch bauen. Stand: MVP in Entwicklung, siehe `micasa-spain/README.md`.
