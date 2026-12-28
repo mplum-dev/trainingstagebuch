@@ -17,3 +17,7 @@ Bild-, Schrift- und Modelllizenzen: siehe `QUELLEN.txt`.
 ## Tagescoach
 
 Im Ordner `tagescoach/` liegt eine eigene, unabhängige App: Sie fragt morgens Schlaf, Energie, Arbeit und Termine ab und schlägt daraus Pausen, Feierabend, Sport und Schlafenszeit vor. Kein Build nötig. Die Regeln stehen in `tagescoach/plan.js`, die Daten bleiben auf dem Gerät. Über GitHub Pages ist sie unter `…/tagescoach/` erreichbar.
+
+## Rotkehlchen
+
+Im Ordner `rotkehlchen/` liegt eine eigene Zyklus-App: Jahres- und Monatskalender, Vorhersage von Periode und Eisprung, Tageseinträge (Blutung, Sex, Beschwerden, Stimmung, Temperatur, Tests), Analyse mit Mustern, Praxisbericht und Teilen mit dem Partner. Kein Build nötig. Die Rechenregeln stehen in `rotkehlchen/logic.js`. Einträge bleiben auf dem Gerät und lassen sich mit einem Code verschlüsseln, eine Content Security Policy sperrt Verbindungen zu fremden Servern. Die App ist kein Verhütungsmittel. Schrift: Bricolage Grotesque, SIL Open Font License.
