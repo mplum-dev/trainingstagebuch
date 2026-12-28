@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/types";
-import type { CommunityAccess, CommunityData, CommunityRole, CommunityTables, NewsText } from "./types";
+import type { CommunityAccess, CommunityData, CommunityRole, CommunityTables, IssueDetail, NewIssue, NewsText } from "./types";
 
 /** Eine Schnittstelle, zwei Umsetzungen, wie bei den privaten Daten. */
 export interface CommunityStore {
@@ -17,6 +17,9 @@ export interface CommunityStore {
   createCompany(name: string, email: string): Promise<string>;
   accept(token: string): Promise<CommunityRole>;
   markRead(communityId: string, announcementId: string): Promise<void>;
+  /** Legt eine Schadensmeldung an. Liefert false, wenn nur das Foto nicht gespeichert werden konnte. */
+  reportIssue(issue: NewIssue, photo: Blob | null): Promise<boolean>;
+  issuePhoto(detail: IssueDetail): Promise<string | null>;
   track(communityId: string, kind: "visit" | "statement"): Promise<void>;
   translate(communityId: string, from: Locale, text: NewsText): Promise<Partial<Record<Locale, NewsText>>>;
 }

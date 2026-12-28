@@ -1,16 +1,17 @@
 import { StoreError } from "@/lib/store/types";
 import { DEMO_USER, demoCommunity } from "./demo-data";
 import type { CommunityStore } from "./store";
-import type { CommunityAccess, CommunityData, CommunityRole, CommunityTables } from "./types";
+import type { CommunityAccess, CommunityData, CommunityRole, CommunityTables, IssueDetail, NewIssue } from "./types";
 
-export const COMMUNITY_KEY = "micasa-demo-community-v1";
+export const COMMUNITY_KEY = "micasa-demo-community-v2";
 const UNIQUE: Partial<Record<keyof CommunityTables, (r: never) => string>> = {
   charges: (r: CommunityTables["charges"]) => r.source_key, payments: (r: CommunityTables["payments"]) => r.source_key, units: (r: CommunityTables["units"]) => r.label,
   buildings: (r: CommunityTables["buildings"]) => r.name, ownerships: (r: CommunityTables["ownerships"]) => `${r.unit_id}|${r.owner_name}|${r.email}`,
+  payment_reminders: (r: CommunityTables["payment_reminders"]) => `${r.unit_id}|${r.released_at.slice(0, 10)}`,
 };
 const DEFAULTS = {
-  units: { building_id: null, coefficient: null }, ownerships: { user_id: null, email: "", share_percent: 100, valid_from: null, valid_to: null }, charges: { cancelled_at: null, cancel_reason: null },
-  payments: { charge_id: null, reference: "", status: "confirmed", reversed_at: null, reverse_reason: null }, announcements: { ai_translated: false }, buildings: {}, budget_lines: {}, community_expenses: {}, import_batches: {}, communities: {},
+  units: { building_id: null, coefficient: null }, ownerships: { user_id: null, email: "", locale: "es", share_percent: 100, valid_from: null, valid_to: null }, charges: { cancelled_at: null, cancel_reason: null },
+  payments: { charge_id: null, reference: "", status: "confirmed", reversed_at: null, reverse_reason: null }, announcements: { ai_translated: false }, buildings: {}, budget_lines: {}, community_expenses: {}, import_batches: {}, communities: {}, payment_reminders: {}, payment_notices: { status: "open" }, issues: {}, issue_details: {},
 };
 
 /** Demo: dieselben Regeln wie in der Datenbank, aber alles bleibt in diesem Browser. */
@@ -30,8 +31,9 @@ export class DemoCommunityStore implements CommunityStore {
   async load(): Promise<CommunityData> { return structuredClone(this.data); }
   async insert<K extends keyof CommunityTables>(table: K, rows: Partial<CommunityTables[K]>[]) {
     if (table === "communities") throw new StoreError("demo_community");
+    if (table === "payment_notices" && rows.some((r) => this.data.payment_notices.some((x) => x.status === "open" && x.unit_id === (r as unknown as { unit_id: string }).unit_id))) throw new StoreError("duplicate");
     const list = this.data[table as "charges"] as unknown as CommunityTables[K][], key = UNIQUE[table] as ((r: unknown) => string) | undefined, seen = new Set(key ? list.map(key) : []);
-    const add = rows.map((r) => ({ ...DEFAULTS[table], id: crypto.randomUUID(), created_at: new Date().toISOString(), ...r }) as unknown as CommunityTables[K]).filter((r) => { if (!key) return true; const k = key(r); if (seen.has(k)) return false; seen.add(k); return true; });
+    const add = rows.map((r) => ({ ...DEFAULTS[table], id: crypto.randomUUID(), created_at: new Date().toISOString(), ...(table === "payment_reminders" ? { released_at: new Date().toISOString() } : {}), ...r }) as unknown as CommunityTables[K]).filter((r) => { if (!key) return true; const k = key(r); if (seen.has(k)) return false; seen.add(k); return true; });
     (this.data as unknown as Record<string, unknown[]>)[table] = [...add, ...list];
     if (add.length === 1) this.log("insert", table, (add[0] as { id: string }).id, "amount" in add[0] ? { amount: (add[0] as { amount: number }).amount } : null);
     this.commit();
@@ -45,7 +47,7 @@ export class DemoCommunityStore implements CommunityStore {
       const ledger = table === "charges" || table === "payments", undo = "cancelled_at" in patch || "reversed_at" in patch;
       if (ledger && (row.cancelled_at || row.reversed_at)) throw new StoreError("ledger_locked");
       if (table === "charges" && undo && this.data.payments.some((p) => p.charge_id === id && !p.reversed_at)) throw new StoreError("ledger_paid");
-      Object.assign(row, patch);
+      Object.assign(row, patch, table === "issues" ? { updated_at: new Date().toISOString() } : {});
       if (ledger && undo) row.source_key = `x:${id}:${row.source_key}`;
       this.log("update", table, id, ledger ? { amount: row.amount, cancel_reason: row.cancel_reason, reverse_reason: row.reverse_reason } : null);
     }
@@ -66,6 +68,19 @@ export class DemoCommunityStore implements CommunityStore {
     if (this.data.reads.some((r) => r.announcement_id === announcement_id && r.user_id === DEMO_USER)) return;
     this.data.reads.push({ community_id, announcement_id, user_id: DEMO_USER }); this.data.metrics!.reads++; this.commit();
   }
+  async reportIssue(i: NewIssue, photo: Blob | null) {
+    const id = crypto.randomUUID(), now = new Date().toISOString();
+    const photo_data = photo ? await new Promise<string>((done, fail) => { const r = new FileReader(); r.onload = () => done(String(r.result)); r.onerror = () => fail(new StoreError("save_failed")); r.readAsDataURL(photo); }) : undefined;
+    const detail: IssueDetail = { id, community_id: i.community_id, unit_id: i.unit_id, user_id: DEMO_USER, body: i.body, locale: i.locale, texts: {}, photo: Boolean(photo), photo_data };
+    this.data.issues.unshift({ id, community_id: i.community_id, place: i.place, problem: i.problem, status: "new", reply_locale: null, reply: {}, created_at: now, updated_at: now });
+    this.data.issue_details.unshift(detail); this.log("insert", "issues", id);
+    try { this.commit(); return true; } catch (e) {
+      // Der Speicher des Browsers ist voll: ohne Foto noch einmal
+      if (!photo) throw e;
+      detail.photo = false; delete detail.photo_data; this.commit(); return false;
+    }
+  }
+  async issuePhoto(d: IssueDetail) { return d.photo_data ?? null; }
   async track() { /* Demo zählt keine Besuche */ }
   async translate(): Promise<never> { throw new StoreError("demo_translate"); }
 }

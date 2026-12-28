@@ -19,9 +19,12 @@ const KEY = "micasa-community";
 export function ownerView(d: CommunityData, userId: string): CommunityData {
   const mine = d.ownerships.filter((o) => o.user_id === userId);
   const own = (unit: string, day: string) => mine.some((o) => o.unit_id === unit && (o.valid_from ?? "") <= day && day <= (o.valid_to ?? "9999"));
+  const reported = new Set(d.issue_details.filter((x) => x.user_id === userId).map((x) => x.id));
   return {
     ...d, ownerships: mine, units: d.units.filter((u) => mine.some((o) => o.unit_id === u.id)), charges: d.charges.filter((c) => own(c.unit_id, c.due_date)), payments: d.payments.filter((p) => own(p.unit_id, p.paid_on)),
-    announcements: d.announcements.filter((a) => a.publish_at <= new Date().toISOString()), reads: d.reads.filter((r) => r.user_id === userId), invitations: [], audit: [], import_batches: [], metrics: null,
+    announcements: d.announcements.filter((a) => a.publish_at <= new Date().toISOString()), reads: d.reads.filter((r) => r.user_id === userId), payment_reminders: d.payment_reminders.filter((r) => own(r.unit_id, r.released_at.slice(0, 10))), payment_notices: d.payment_notices.filter((n) => own(n.unit_id, n.created_at.slice(0, 10))),
+    issues: d.issues.filter((i) => i.place !== "apartment" || reported.has(i.id)), issue_details: d.issue_details.filter((x) => reported.has(x.id)),
+    invitations: [], audit: [], import_batches: [], metrics: null,
     ...(d.role === "president" ? {} : { budget_lines: [], community_expenses: [] }),
   };
 }

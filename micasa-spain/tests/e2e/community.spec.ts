@@ -67,3 +67,41 @@ test("Hausgeld festlegen und Mitteilung veröffentlichen", async ({ page }) => {
   await dialog.getByRole("button", { name: "Veröffentlichen" }).click(); await expect(dialog).toHaveCount(0);
   await page.goto("/app/community"); await expect(page.getByRole("heading", { name: "Tor defekt" })).toBeVisible();
 });
+
+test("Erinnerung: Verwaltung gibt frei, Eigentümer meldet Zahlung, Verwaltung bestätigt", async ({ page }) => {
+  await page.goto("/admin/reminders");
+  const dialog = page.getByRole("dialog"), all = page.getByRole("checkbox", { name: /^Einheit/ });
+  for (let i = 0, n = await all.count(); i < n; i++) if (await all.nth(i).isEnabled()) await all.nth(i).uncheck();
+  await expect(page.getByRole("button", { name: "Erinnerungen vorbereiten (0)" })).toBeDisabled();
+  await page.getByRole("checkbox", { name: "Einheit 634" }).check(); await page.getByRole("button", { name: "Erinnerungen vorbereiten (1)" }).click();
+  await expect(dialog.getByLabel("Nachricht")).toHaveValue(/Hausgeld 2026, fällig am 15\.10\.2026: 250,00/);
+  await dialog.getByLabel("Sprache des Eigentümers").selectOption("en"); await expect(dialog.getByLabel("Nachricht")).toHaveValue(/Dear Demo-Eigentümer 634/); await dialog.getByLabel("Sprache des Eigentümers").selectOption("de");
+  await dialog.getByLabel(/Ich habe Beträge und Texte geprüft/).check(); await dialog.getByRole("button", { name: "1 freigeben" }).click();
+  await expect(dialog).toHaveCount(0); await expect(page.getByRole("checkbox", { name: "Einheit 634" })).toBeDisabled();
+  await page.goto("/app/community");
+  await expect(page.getByRole("heading", { name: "Freundliche Erinnerung" })).toBeVisible();
+  await page.getByRole("button", { name: "Ich habe überwiesen" }).click(); await expect(dialog.getByLabel("Betrag in Euro")).toHaveValue("250,00");
+  await dialog.getByRole("button", { name: "Melden" }).click(); await expect(page.getByText(/Sie haben 250,00\s€ vom 28\.12\.2026 gemeldet/)).toBeVisible();
+  await expect(page.getByText("250,00 €", { exact: true }), "Saldo bleibt bis zur Bestätigung").toBeVisible();
+  await page.goto("/admin/reminders");
+  await page.getByRole("listitem").filter({ hasText: "634" }).getByRole("button", { name: "Eingang bestätigen" }).click(); await dialog.getByRole("button", { name: "Bestätigen" }).click(); await expect(dialog).toHaveCount(0);
+  await page.goto("/app/community"); await expect(page.getByText("Sie haben alles bezahlt, was bisher fällig war.")).toBeVisible(); await expect(page.getByRole("heading", { name: "Freundliche Erinnerung" })).toHaveCount(0);
+});
+
+test("Schaden melden: Hinweis auf vorhandene Meldung, Foto, Antwort der Verwaltung", async ({ page }) => {
+  await page.goto("/app/community");
+  await expect(page.getByRole("heading", { name: "Pool: Defekt" })).toBeVisible(); await expect(page.locator("main")).not.toContainText("Die Pumpe am Pool"); await expect(page.locator("main")).not.toContainText("423");
+  await page.getByRole("button", { name: "Schaden melden" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Wo?").selectOption("pool"); await expect(dialog.getByText("Hier ist schon etwas gemeldet:")).toBeVisible();
+  await dialog.getByLabel("Wo?").selectOption("facade"); await dialog.getByLabel("Was ist los?").selectOption("danger"); await dialog.getByLabel("Beschreibung").fill("Ein Ziegel ist lose.");
+  await dialog.locator("input[type=file]").setInputFiles("public/demo/anlage-pool.jpg"); await expect(dialog.getByRole("img", { name: "Ihr Foto" })).toBeVisible();
+  await dialog.getByRole("button", { name: "Meldung senden" }).click(); await expect(page.getByText("Ihre Meldung ist angekommen.", { exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Dach und Fassade: Gefahrenstelle" })).toBeVisible();
+  await page.goto("/admin/issues");
+  const card = page.getByRole("listitem").filter({ hasText: "Ein Ziegel ist lose." });
+  await expect(card.getByRole("img")).toBeVisible(); await expect(card).toContainText("Einheit 634"); await card.getByRole("button", { name: "Antworten" }).click();
+  await dialog.getByLabel("Ihre Antwort").fill("Wir sichern das heute."); await dialog.getByRole("button", { name: "Speichern" }).click(); await expect(dialog).toHaveCount(0);
+  await page.goto("/app/community"); const mine = page.getByRole("listitem").filter({ hasText: "Ein Ziegel ist lose." });
+  await expect(mine).toContainText("Wir sichern das heute."); await expect(mine).toContainText("In Arbeit");
+});

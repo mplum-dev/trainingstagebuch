@@ -172,10 +172,64 @@ describe.skipIf(!url)("Eigentümergemeinschaften", () => {
     expect(ok(await admin.db.rpc("pilot_metrics", { p_community: community }))).toEqual({ invited: 3, activated: 3, active30: 1, statements: 1, reads: 1 });
   });
 
+  it("Erinnerungen: nur die Verwaltung gibt frei, nur die eigene ist sichtbar, danach unveränderlich", async () => {
+    const r = (unit_id: string, x = {}) => ({ community_id: community, unit_id, locale: "de", amount: 250, subject: "Erinnerung", body: "Text", ...x });
+    ok(await admin.db.from("payment_reminders").insert([r(u1), r(u2, { amount: 777 })]).select());
+    expect((await rows(heir, "payment_reminders")).map((x) => x.amount)).toEqual([250]); expect((await rows(ben, "payment_reminders")).map((x) => x.amount)).toEqual([777]);
+    for (const u of [anna, rival, platform, chair]) expect(await rows(u, "payment_reminders"), u.email).toEqual([]);
+    expect((await admin.db.from("payment_reminders").insert(r(u1))).error?.code, "zweite am selben Tag").toBe("23505");
+    for (const u of [heir, rival, chair]) expect((await u.db.from("payment_reminders").insert(r(u2))).error, u.email).toBeTruthy();
+    expect((await admin.db.from("payment_reminders").update({ amount: 1 }).eq("unit_id", u1)).error).toBeTruthy(); expect((await admin.db.from("payment_reminders").delete().eq("unit_id", u1)).error).toBeTruthy();
+    ok(await admin.db.from("ownerships").update({ locale: "de" }).eq("id", o2).select()); expect((await ben.db.from("ownerships").update({ locale: "en" }).eq("id", o2).select()).data).toEqual([]);
+  });
+
+  it("Gemeldete Zahlung ist nur ein Hinweis und ändert kein Konto", async () => {
+    const n = (unit_id: string, x = {}) => ({ community_id: community, unit_id, amount: 777, paid_on: "2026-05-01", ...x }), before = (await rows(admin, "payments")).length;
+    expect((await ben.db.from("payment_notices").insert(n(u1))).error, "fremde Einheit").toBeTruthy(); expect((await anna.db.from("payment_notices").insert(n(u1))).error, "früherer Eigentümer").toBeTruthy();
+    expect((await ben.db.from("payment_notices").insert(n(u2, { status: "confirmed" }))).error, "selbst bestätigt").toBeTruthy(); expect((await ben.db.from("payment_notices").insert(n(u2, { community_id: other }))).error).toBeTruthy();
+    const mine = ok(await ben.db.from("payment_notices").insert(n(u2)).select().single());
+    expect((await ben.db.from("payment_notices").insert(n(u2))).error?.code, "zweite offene").toBe("23505");
+    expect((await ben.db.from("payment_notices").update({ status: "confirmed" }).eq("id", mine.id).select()).data).toEqual([]);
+    for (const u of [heir, rival, chair]) expect(await rows(u, "payment_notices"), u.email).toEqual([]);
+    expect(await rows(admin, "payments")).toHaveLength(before);
+    ok(await admin.db.from("payment_notices").update({ status: "not_found" }).eq("id", mine.id).select().single());
+    expect(ok(await admin.db.from("payment_notices").update({ status: "confirmed" }).eq("id", mine.id).select()), "schon erledigt").toEqual([]);
+    expect((await rows(ben, "payment_notices"))[0].status).toBe("not_found");
+  });
+
+  it("Schäden: Nachbarn sehen nur Ort und Stand, private Meldungen gar nicht", async () => {
+    const report = (u: U, x = {}) => u.db.rpc("report_issue", { p_community: community, p_unit: u2, p_place: "pool", p_problem: "broken", p_body: "Pumpe kaputt, Ben", p_locale: "de", p_photo: true, ...x });
+    const pool = ok(await report(ben)) as string, flat = ok(await report(ben, { p_place: "apartment", p_photo: false })) as string;
+    for (const [u, x] of [[ben, { p_unit: u1 }], [anna, { p_unit: u1 }], [anna, { p_unit: null }], [rival, { p_unit: null }], [chair, { p_unit: null, p_place: "apartment" }]] as const) expect((await report(u, x)).error?.message, u.email).toBe("forbidden");
+    expect((await createClient(url, anon, opt).rpc("report_issue", { p_community: community, p_unit: u2, p_place: "pool", p_problem: "broken", p_body: "abc", p_locale: "de", p_photo: false })).error).toBeTruthy();
+    expect((await report(ben, { p_place: "mond" })).error).toBeTruthy(); expect((await ben.db.from("issues").insert({ community_id: community, place: "pool", problem: "leak" })).error, "am Weg vorbei").toBeTruthy();
+    expect((await rows(ben, "issues")).map((i) => i.id).sort()).toEqual([pool, flat].sort()); expect(await rows(ben, "issue_details")).toHaveLength(2);
+    for (const u of [heir, chair]) { expect((await rows(u, "issues")).map((i) => i.id), u.email).toEqual([pool]); expect(await rows(u, "issue_details"), u.email).toEqual([]); }
+    for (const u of [anna, rival, platform]) for (const t of ["issues", "issue_details"]) expect(await rows(u, t), `${u.email} ${t}`).toEqual([]);
+    expect(await rows(admin, "issue_details")).toHaveLength(2);
+    // Foto: nur wer gemeldet hat, nur zur eigenen Meldung, nur einmal
+    const path = `${community}/${pool}.jpg`, photo = new Blob([new Uint8Array([255, 216, 255, 217])], { type: "image/jpeg" }), put = (u: U, p = path) => u.db.storage.from("issues").upload(p, photo, { contentType: "image/jpeg" });
+    for (const u of [heir, rival, chair]) expect((await put(u)).error, u.email).toBeTruthy();
+    expect((await put(ben, `${community}/${flat}.jpg`)).error, "ohne Foto gemeldet").toBeTruthy(); expect((await put(ben, `${community}/frei.jpg`)).error).toBeTruthy();
+    expect((await put(ben)).error).toBeNull(); expect((await put(ben)).error, "überschreiben").toBeTruthy();
+    for (const u of [ben, admin]) expect((await u.db.storage.from("issues").createSignedUrl(path, 60)).error, u.email).toBeNull();
+    for (const u of [heir, rival, chair, anna]) expect((await u.db.storage.from("issues").createSignedUrl(path, 60)).error, u.email).toBeTruthy();
+    // Stand und Antwort setzt nur die Verwaltung, die Beschreibung bleibt wie geschrieben.
+    const reply = { status: "progress", reply_locale: "es", reply: { es: "Viene el técnico" } };
+    for (const u of [ben, heir, rival]) expect((await u.db.from("issues").update(reply).eq("id", pool).select()).data, u.email).toEqual([]);
+    ok(await admin.db.from("issues").update(reply).eq("id", pool).select().single()); expect((await rows(heir, "issues"))[0]).toMatchObject({ status: "progress", reply: reply.reply });
+    expect((await admin.db.from("issues").update({ place: "apartment" }).eq("id", pool)).error).toBeTruthy(); expect((await admin.db.from("issue_details").update({ body: "anders" }).eq("id", pool)).error).toBeTruthy();
+    ok(await admin.db.from("issue_details").update({ texts: { es: "Bomba" } }).eq("id", pool).select().single());
+    for (let i = 0; i < 8; i++) ok(await report(ben, { p_photo: false }));
+    expect((await report(ben)).error?.message, "Tagesgrenze").toBe("issue_limit");
+    await root.storage.from("issues").remove([path]);
+  });
+
   it("Konto löschen entfernt den Zugang, die Buchungen der Anlage bleiben", async () => {
     await root.auth.admin.deleteUser(ben.id);
     expect(ok(await admin.db.from("ownerships").select("user_id").eq("id", o2).single()).user_id).toBeNull();
     expect(ok(await admin.db.from("charges").select("id").eq("unit_id", u2))).toHaveLength(1);
+    const left = await rows(admin, "issue_details"); expect(left).toHaveLength(10); expect(left.every((d) => d.user_id === null)).toBe(true);
   });
 
   it("Übersetzungen sind je Anlage und Monat begrenzt", async () => {

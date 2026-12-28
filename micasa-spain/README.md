@@ -15,7 +15,7 @@ Verwaltung, Fristen und Steuern für Eigentümer einer Immobilie in Spanien. Ers
 | KI-Übersetzung und -Auswertung | programmiert, **nur mit nachgestellter KI getestet** |
 | Modelo 210 in sieben Schritten, Eigennutzung und Vermietung | fertig als Schätzung, **nicht steuerlich abgenommen** |
 | Begleitete Abgabe des Modelo 210 in sechs Schritten | fertig, **das amtliche Formular wurde noch nie ausgefüllt** |
-| Verwaltung von Gemeinschaften: Einheiten, Hausgeld, Import, Mitteilungen | in der Demo nutzbar, gegen lokales Supabase getestet, für echte Anlagen ausgeschaltet |
+| Verwaltung von Gemeinschaften: Einheiten, Hausgeld, Import, Mitteilungen, Zahlungserinnerungen, Schadensmeldungen | in der Demo nutzbar, gegen lokales Supabase getestet, für echte Anlagen ausgeschaltet |
 | Stripe-Abos | programmiert, **noch nie gegen Stripe ausgeführt** |
 | Erinnerungen per E-Mail | Logik getestet, **Versand über Resend noch nie ausgeführt** |
 

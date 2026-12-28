@@ -57,6 +57,14 @@ test("Von der Einladung der Hausverwaltung bis zum Konto des Eigentümers", asyn
     await expect(mine.getByRole("heading", { level: 1, name: "Anlage Test" })).toBeVisible(); await expect(mine.getByText("250,00 €", { exact: true }).first()).toBeVisible();
     await expect(mine.getByRole("heading", { name: "Schwimmbad geschlossen" })).toBeVisible();
     for (const secret of ["777", "Otto", "1B"]) await expect(mine.locator("main")).not.toContainText(secret);
+    // Erinnerung in der Sprache des Eigentümers, Zahlung melden, Schaden mit Foto
+    await page.goto("/admin/reminders"); await page.getByRole("checkbox", { name: "Einheit 1B" }).uncheck(); await page.getByRole("button", { name: "Erinnerungen vorbereiten (1)" }).click();
+    await dialog.getByLabel("Sprache des Eigentümers").selectOption("de"); await dialog.getByLabel(/Ich habe Beträge/).check(); await dialog.getByRole("button", { name: "1 freigeben" }).click(); await expect(dialog).toHaveCount(0);
+    await mine.reload(); await mine.getByText("Nachricht lesen").click(); await expect(mine.getByText(/Guten Tag Eva Muster/)).toBeVisible();
+    const box = mine.getByRole("dialog"); await mine.getByRole("button", { name: "Ich habe überwiesen" }).click(); await box.getByRole("button", { name: "Melden" }).click(); await expect(mine.getByText(/Ihre Hausverwaltung prüft den Eingang\./)).toBeVisible();
+    await mine.getByRole("button", { name: "Schaden melden" }).click(); await box.getByLabel("Wo?").selectOption("apartment"); await box.getByLabel("Beschreibung").fill("Fleck an der Decke");
+    await box.locator("input[type=file]").setInputFiles("public/demo/anlage-pool.jpg"); await box.getByRole("button", { name: "Meldung senden" }).click(); await expect(mine.getByRole("img", { name: "Meine Wohnung: Defekt" })).toBeVisible();
+    await page.goto("/admin/issues"); await expect(page.getByText("Fleck an der Decke")).toBeVisible(); await expect(page.getByRole("img", { name: "Meine Wohnung: Defekt" })).toBeVisible();
     // Eigentümer kommen weder über die Oberfläche noch über die Schnittstelle in die Verwaltung.
     await mine.goto("/admin"); await expect(mine.getByText("Sie verwalten noch keine Anlage.")).toBeVisible();
     const token = (await owner.db.auth.getSession()).data.session!.access_token, cid = (await root.from("communities").select("id").eq("company_id", company).single()).data!.id;

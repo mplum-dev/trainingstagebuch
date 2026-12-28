@@ -9,7 +9,8 @@ Erweitert MiCasa um Eigentümergemeinschaften. Die privaten Funktionen bleiben u
 | 1 Grundlage | Mandanten, Rollen, Anlagen, Gebäude, Einheiten, Eigentümer mit Zeitraum, geprüfte Einladungen | gebaut, gegen lokales Supabase getestet |
 | 2 Finanzen | Hausgeld, Sonderumlagen, Zahlungen, Import aus Excel und CSV, Salden, Kontoauszug als PDF, Haushalt | gebaut und getestet |
 | 3 Austausch | Mitteilungen in drei Sprachen, geplant, mit Lesestand | gebaut, Übersetzung **nur mit nachgestellter KI getestet** |
-| 3 Austausch | Dokumente der Gemeinschaft, Anfragen, Versand per E-Mail, Push, Versammlungen | **offen** |
+| 3 Austausch | Zahlungserinnerungen mit Freigabe, gemeldete Zahlungen, Schadensmeldungen mit Foto und Stand | gebaut, gegen lokales Supabase getestet, Versand macht die Verwaltung selbst |
+| 3 Austausch | Dokumente der Gemeinschaft, allgemeine Anfragen, Versand per E-Mail, Push, Versammlungen | **offen** |
 | 4 Vertrieb | Abrechnung je Einheit, eigenes Erscheinungsbild, KI-Assistenten, WhatsApp Business | **offen** |
 
 Für echte Gemeinschaften ist der Bereich ausgeschaltet. `NEXT_PUBLIC_COMMUNITY_LIVE=true` zeigt ihn an. Eine Hausverwaltung anlegen kann nur, wer in `platform_admins` steht; diese Zeile trägt man direkt in der Datenbank ein.
@@ -22,6 +23,8 @@ companies ─< communities ─< buildings ─< units ─< ownerships >─ Konto
                  ├─< memberships >─ Konto   └─< payments
                  ├─< announcements ─< announcement_reads
                  ├─< budget_lines, community_expenses
+                 ├─< payment_reminders, payment_notices (je Einheit)
+                 ├─< issues ── issue_details (privat)
                  └─< invitations, import_batches, community_activity, community_audit
 ```
 
@@ -43,9 +46,21 @@ companies ─< communities ─< buildings ─< units ─< ownerships >─ Konto
 | Einzelne Salden | – | alle | alle | – | nur eigene |
 | Summen und Haushalt | – | ja | ja | lesen | – |
 | Mitteilungen | – | schreiben | schreiben | lesen | lesen |
+| Zahlungserinnerungen | – | freigeben | freigeben | – | nur eigene |
+| „Ich habe überwiesen“ | – | erledigen | erledigen | – | für eigene Einheit |
+| Schaden an Gemeinschaftsflächen | – | alles, antworten | alles, antworten | Ort, Art, Stand, Antwort | Ort, Art, Stand, Antwort |
+| Schaden in der Wohnung, jede Beschreibung und jedes Foto | – | lesen | lesen | – | nur eigene |
 | Protokoll | – | lesen | lesen | – | – |
 
 Hausverwaltung, Verwalter und Plattform brauchen die Anmeldung in zwei Schritten. Ohne sie liefert die Datenbank keine Daten. Wer mehrere Rollen hat, bekommt die Rechte aller. Durchgesetzt wird das in Postgres, die Oberfläche blendet nur aus.
+
+## Zahlungserinnerungen
+
+`src/lib/community/reminder.ts` füllt eine feste Vorlage in der Sprache des Eigentümers, ohne KI. Gerechnet wird nur die Zeit der heutigen Eigentümer, Rückstände von Vorbesitzern tauchen nicht auf. Die Verwaltung prüft jeden Text und gibt ihn frei, höchstens einmal je Einheit und Tag. Danach ist er unveränderlich. Automatisch geht nichts hinaus, und förmliche Mahnungen sind nicht vorgesehen. „Ich habe überwiesen“ ändert keinen Saldo; erst die Verwaltung bucht den Eingang.
+
+## Schadensmeldungen
+
+`issues` enthält, was bei Gemeinschaftsflächen alle sehen dürfen. Beschreibung, Foto, Einheit und Person liegen getrennt in `issue_details`. Angelegt wird beides nur über `report_issue`, höchstens zehnmal je Person und Tag. Fotos werden im Browser verkleinert und verlieren dabei Aufnahmeort und Kameradaten. Übersetzt wird erst, wenn die Verwaltung darauf tippt.
 
 ## Einladungen
 

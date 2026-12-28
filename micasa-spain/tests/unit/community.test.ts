@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { checkRows, decodeCsv, guessMapping, parseCsv, parseDay, type Existing } from "@/lib/community/import";
 import { account, accounts, chargeKey, monthly, planFees, totals } from "@/lib/community/ledger";
-import type { Charge, Payment, Unit } from "@/lib/community/types";
+import { demoCommunity } from "@/lib/community/demo-data";
+import { buildReminder, debtors, lastReminder } from "@/lib/community/reminder";
+import type { Charge, Ownership, Payment, Unit } from "@/lib/community/types";
 
 const now = "2026-12-28";
 const unit = (id: string, coefficient: number | null = null): Unit => ({ id, community_id: "c", building_id: null, label: id, coefficient });
@@ -74,4 +76,31 @@ describe("Import", () => {
     expect(run("charges", "Einheit;Bezeichnung;Betrag;Fällig\n634;q1;450;15.01.2026\n634;Q1;460;15.01.2026", h).map((x) => x.error ?? x.state)).toEqual(["duplicate", "differs"]);
   });
   it("Anteile mit drei Nachkommastellen sind keine Tausender", () => expect(run("units", "Einheit;Miteigentumsanteil\nA1;2,345\nA2;2.345\nA3;0")[0].value).toMatchObject({ coefficient: 2.345 }));
+});
+
+describe("Zahlungserinnerung", () => {
+  const owner = (x: Partial<Ownership> = {}): Ownership => ({ id: "o", community_id: "c", unit_id: "u", user_id: null, owner_name: "Eva Muster", email: "", locale: "de", share_percent: 100, valid_from: null, valid_to: null, ...x });
+  const run = (charges: Charge[], payments: Payment[], ownerships = [owner()], day = now) => debtors({ units: [unit("u")], ownerships, charges, payments }, day);
+  const place = { name: "Anlage", payment_info: "IBAN ES00" };
+  it("nennt nur Überfälliges, mit Rest nach Teilzahlung", () => {
+    const [d] = run(quarters, [pay(450), pay(450), pay(450), pay(200)]);
+    expect(d).toMatchObject({ amount: 250, names: "Eva Muster", review: false }); expect(d.charges.map((c) => c.title)).toEqual(["Q4"]);
+    const de = buildReminder(d, "de", place, "Verwaltung"), es = buildReminder(d, "es", place, "Verwaltung");
+    expect(de.body).toMatch(/Q4, fällig am 15\.10\.2026: 250,00\s€/); expect(de.body).toContain("IBAN ES00"); expect(de.body).not.toContain("Zusammen"); expect(es.body).toMatch(/vencido el 15\/10\/2026/);
+    for (const x of [de, es]) expect(x.subject + x.body).not.toMatch(/[{}]/);
+  });
+  it("heute fällig oder alles bezahlt: keine Erinnerung", () => { expect(run([charge("a", 10, now)], [])).toEqual([]); expect(run(quarters.slice(0, 1), [pay(450)])).toEqual([]); });
+  it("Zahlung in Prüfung wird gekennzeichnet", () => expect(run(quarters.slice(0, 1), [pay(450, { status: "under_review" })])[0].review).toBe(true));
+  it("Schulden des Vorbesitzers stehen nicht in der Nachricht an die neuen Eigentümer", () => {
+    const change = [owner({ id: "alt", owner_name: "Alt", valid_to: "2026-06-30" }), owner({ id: "neu", owner_name: "Neu", valid_from: "2026-07-01" })];
+    expect(run(quarters, [], change)[0]).toMatchObject({ names: "Neu", amount: 900 }); expect(run(quarters.slice(0, 2), [], change)).toEqual([]);
+    expect(run(quarters, [], [change[0]]), "niemand zuständig").toEqual([]);
+  });
+  it("Pause nach der letzten Erinnerung", () => {
+    const r = (released_at: string) => [{ id: "r", community_id: "c", unit_id: "u", locale: "de" as const, amount: 1, subject: "", body: "", released_at }];
+    expect(lastReminder(r("2026-12-20T09:00:00Z"), "u", now)).toEqual({ at: "2026-12-20", recent: true }); expect(lastReminder(r("2026-12-01T09:00:00Z"), "u", now).recent).toBe(false); expect(lastReminder([], "u", now)).toEqual({ at: null, recent: false });
+  });
+  it("Die Demo ist an jedem Tag im Jahr stimmig", () => {
+    for (let m = 1; m <= 12; m++) for (const day of ["01", "15", "28"]) { const at = `2027-${String(m).padStart(2, "0")}-${day}`, d = demoCommunity(at); expect(d.issues, at).toHaveLength(4); if (day !== "15") expect([d.payment_reminders.length, d.payment_notices.length], at).toEqual([1, 1]); }
+  });
 });

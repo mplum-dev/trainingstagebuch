@@ -1,6 +1,8 @@
 import { addDays, today } from "@/lib/logic";
+import { buildReminder, debtors } from "./reminder";
 import { chargeKey, paymentKey } from "./ledger";
-import type { BudgetCategory, Charge, CommunityData, Payment } from "./types";
+import type { BudgetCategory, Charge, CommunityData, IssueStatus, Payment, Place, Problem } from "./types";
+import type { Locale } from "@/lib/types";
 
 const uuid = (kind: number, n: number) => `00000000-0000-4000-8000-${String(kind).padStart(2, "0")}${String(n).padStart(10, "0")}`;
 export const DEMO_USER = "demo-owner";
@@ -20,7 +22,7 @@ export function demoCommunity(now = today()): CommunityData {
     n++;
     const label = `${b}${floor}${door}`, unit = uuid(13, n), mine = label === "634", quarter = [360, 390, 420, 450][door - 1];
     units.push({ id: unit, community_id: cid, building_id: buildings[bi].id, label, coefficient: [1.8, 2, 2.2, 2.333333][door - 1] });
-    ownerships.push({ id: uuid(14, n), community_id: cid, unit_id: unit, user_id: mine ? DEMO_USER : n % 3 ? `demo-${n}` : null, owner_name: `Demo-Eigentümer ${label}`, email: `eigentuemer${label}@example.com`, share_percent: 100, valid_from: null, valid_to: null });
+    ownerships.push({ id: uuid(14, n), community_id: cid, unit_id: unit, user_id: mine ? DEMO_USER : n % 3 ? `demo-${n}` : null, owner_name: `Demo-Eigentümer ${label}`, email: `eigentuemer${label}@example.com`, locale: mine ? "de" : (["es", "en", "de"] as const)[n % 3], share_percent: 100, valid_from: null, valid_to: null });
     const add = (title: string, amount: number, due_date: string, kind: Charge["kind"]) => charges.push({ id: uuid(15, charges.length + 1), community_id: cid, unit_id: unit, kind, title, amount, due_date, source_key: chargeKey(unit, title, due_date), cancelled_at: null, cancel_reason: null });
     for (const d of [...past, next]) add(`Hausgeld ${d.slice(0, 4)}`, quarter, d, "regular");
     add("Sonderumlage Fassade", mine ? 640 : quarter + 190, addDays(now, 12), "extraordinary");
@@ -45,10 +47,27 @@ export function demoCommunity(now = today()): CommunityData {
       en: text("Special assessment for the façade", "The owners’ meeting approved the façade repair. The amount for your apartment is shown in your account.") } },
     { id: uuid(17, 3), community_id: cid, category: "water", source_locale: "es", ai_translated: false, publish_at: `${addDays(now, 5)}T08:00:00Z`, texts: { es: text("Corte de agua", "El suministro de agua se interrumpirá por la mañana por una reparación.") } },
   ];
+  const unitOf = (label: string) => units.find((u) => u.label === label)!, time = (d: number) => `${addDays(now, d)}T09:30:00Z`;
+  const owing = debtors({ units, ownerships, charges, payments }, now), // An Fälligkeitstagen gibt es weniger Rückstände, dann fehlen die Beispiele.
+    [late, told] = owing.filter((d) => d.unit.label !== "634" && !d.review);
+  const company = { id: uuid(11, 1), name: "Administració Exemple", contact_email: "hola@example.com", contact_phone: "" };
+  const payment_reminders: CommunityData["payment_reminders"] = !late ? [] : [{ id: uuid(20, 1), community_id: cid, unit_id: late.unit.id, locale: late.locale, amount: late.amount, ...buildReminder(late, late.locale, community, company.name), released_at: time(-20) }];
+  const payment_notices: CommunityData["payment_notices"] = !told ? [] : [{ id: uuid(21, 1), community_id: cid, unit_id: told.unit.id, amount: told.amount, paid_on: addDays(now, -2), status: "open", created_at: time(-1) }];
+  const issues: CommunityData["issues"] = [], issue_details: CommunityData["issue_details"] = [];
+  const issue = (label: string, place: Place, problem: Problem, status: IssueStatus, day: number, locale: Locale, texts: Record<Locale, string>, reply: Partial<Record<Locale, string>> = {}) => {
+    const id = uuid(22, issues.length + 1), unit = unitOf(label);
+    issues.push({ id, community_id: cid, place, problem, status, reply_locale: Object.keys(reply).length ? "es" : null, reply, created_at: time(day), updated_at: time(status === "new" ? day : -1) });
+    issue_details.push({ id, community_id: cid, unit_id: unit.id, user_id: label === "634" ? DEMO_USER : ownerships.find((o) => o.unit_id === unit.id)!.user_id, body: texts[locale], locale, texts, photo: false });
+  };
+  issue("512", "garden", "light", "new", -1, "en", { en: "Two lamps on the path to the parking area are out. It is very dark there in the evening.", es: "Dos lámparas del camino al aparcamiento no funcionan. Por la noche está muy oscuro.", de: "Zwei Lampen am Weg zum Parkplatz sind aus. Abends ist es dort sehr dunkel." });
+  issue("634", "apartment", "leak", "new", -2, "de", { de: "An der Decke im Bad ist ein feuchter Fleck, der größer wird.", es: "En el techo del baño hay una mancha de humedad que va creciendo.", en: "There is a damp patch on the bathroom ceiling and it is getting bigger." });
+  issue("423", "pool", "broken", "progress", -3, "de", { de: "Die Pumpe am Pool ist sehr laut und läuft nur noch kurz.", es: "La bomba de la piscina hace mucho ruido y se para enseguida.", en: "The pool pump is very loud and stops after a short time." },
+    { es: "El técnico viene esta semana. La piscina sigue abierta.", de: "Der Techniker kommt diese Woche. Der Pool bleibt geöffnet.", en: "The technician is coming this week. The pool stays open." });
+  issue("311", "elevator", "broken", "done", -12, "es", { es: "El ascensor se para en la segunda planta.", de: "Der Aufzug bleibt im zweiten Stock stehen.", en: "The lift gets stuck on the second floor." }, { es: "Reparado.", de: "Der Aufzug fährt wieder.", en: "The lift is working again." });
   const reads = ownerships.filter((o) => o.user_id && o.user_id !== DEMO_USER).slice(0, 19).map((o) => ({ announcement_id: uuid(17, 2), community_id: cid, user_id: o.user_id! }));
   return {
-    community, company: { id: uuid(11, 1), name: "Administració Exemple", contact_email: "hola@example.com", contact_phone: "" }, role: "company_admin",
-    buildings, units, ownerships, charges, payments, announcements, reads,
+    community, company, role: "company_admin",
+    buildings, units, ownerships, charges, payments, announcements, reads, payment_reminders, payment_notices, issues, issue_details,
     budget_lines: plan.map(([category, planned], i) => ({ id: uuid(18, i + 1), community_id: cid, year, category, planned })),
     community_expenses: plan.flatMap(([category, , month], i) => Array.from({ length: Number(now.slice(5, 7)) }, (_, m) => ({ id: uuid(19, i * 12 + m + 1), community_id: cid, category, title: "Monatsrechnung (erfunden)", amount: Math.round(month * (0.85 + ((i * 5 + m * 7) % 10) / 33)), spent_on: `${year}-${String(m + 1).padStart(2, "0")}-01` })).filter((e) => e.amount > 0)),
     import_batches: [], invitations: [], audit: [{ id: 1, community_id: cid, action: "insert", entity: "communities", entity_id: cid, details: null, created_at: at }], totals: null,

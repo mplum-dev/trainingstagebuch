@@ -4,7 +4,7 @@
 
 **Phase 2, vor den ersten Testkunden:** steuerliche und rechtliche Abnahme, echter Testlauf mit Anthropic, Stripe und Resend, geschlossene Beta, Steuerregeln ab 2027.
 
-**Gemeinschaften:** Grundlage, Finanzen und Mitteilungen sind gebaut. Als Nächstes Dokumente der Gemeinschaft, Anfragen und Versand per E-Mail. Einzelheiten in [docs/COMMUNITIES.md](docs/COMMUNITIES.md).
+**Gemeinschaften:** Grundlage, Finanzen, Mitteilungen, Zahlungserinnerungen und Schadensmeldungen sind gebaut. Als Nächstes Dokumente der Gemeinschaft und Versand per E-Mail. Einzelheiten in [docs/COMMUNITIES.md](docs/COMMUNITIES.md).
 
 **Phase 3:** Versammlungen, Versicherungsübersicht ohne Empfehlungen, Push-Nachrichten, wiederkehrende Aufgaben und Ausgaben, Familienzugang mit Rollen.
 

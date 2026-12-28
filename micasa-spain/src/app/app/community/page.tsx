@@ -3,6 +3,8 @@ import { Mail, Phone } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BudgetView } from "@/components/community/budget";
+import { OwnerIssues } from "@/components/community/issues";
+import { OwnerReminder, PaidNotice } from "@/components/community/owing";
 import { pick, Stat, StatementButton, StatusBadge } from "@/components/community/parts";
 import { useToast } from "@/components/toast";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +59,7 @@ function Community() {
           {list.length > 1 && <select aria-label={t("u.unit")} value={a.unit.id} onChange={(e) => setPicked(e.target.value)} className={pick}>{list.map((x) => <option key={x.unit.id} value={x.unit.id}>{x.unit.label}</option>)}</select>}
         </div>
       </div>
+      {a && <OwnerReminder account={a} />}
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[1.25fr_1fr]">
         {a ? (
           <Card>
@@ -66,9 +69,11 @@ function Community() {
             <p className="mt-1 text-sm text-muted">{t("o.asOf", { date: date(now, locale) })}</p>
             <div className="my-5 border-y py-4"><p className="text-muted">{t("o.next")}</p>{a.next ? <p className="num mt-1 text-lg"><b className="font-semibold">{money(a.next.open, locale)}</b> {a.next.title}, {date(a.next.due_date, locale)}</p> : <p>{t("o.noNext")}</p>}</div>
             <StatementButton account={a} variant="default" owner={data.ownerships.filter((o) => o.unit_id === a.unit.id).map((o) => o.owner_name).join(", ")} onDone={() => void store.track(community.id, "statement").catch(() => {})} />
+            <PaidNotice key={a.unit.id} account={a} />
           </Card>
         ) : totals ? <Card><p>{t("cr.president")}</p></Card> : <Card><p className="text-lg">{t("o.noUnit")}</p></Card>}
         <Card><CardTitle>{t("ad.news")}</CardTitle>{news.length ? <ul className="mt-2 divide-y">{news.slice(0, 10).map((n) => <NewsItem key={n.id} a={n} unread={!read.has(n.id)} />)}</ul> : <p className="mt-2 text-muted">{t("n.none")}</p>}</Card>
+        <Card><CardTitle>{t("i.title")}</CardTitle><OwnerIssues unit={a?.unit.id ?? null} /></Card>
         {a && <Card><CardTitle>{t("f.charges")}</CardTitle><ul className="mt-2 divide-y">{[...a.charges].reverse().map((c) => (
           <li key={c.id} className="flex items-center justify-between gap-4 py-3"><div className="min-w-0"><p className="font-medium">{c.title}</p><p className="num text-sm text-muted">{t("f.due")} {date(c.due_date, locale)}</p></div><div className="grid shrink-0 justify-items-end gap-1"><span className="num font-medium">{money(c.amount, locale)}</span><StatusBadge status={c.status} /></div></li>
         ))}</ul>{!a.charges.length && <p className="mt-2 text-muted">{t("f.none")}</p>}
