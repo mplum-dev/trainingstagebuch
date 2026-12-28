@@ -21,3 +21,12 @@ Im Ordner `tagescoach/` liegt eine eigene, unabhängige App: Sie fragt morgens S
 ## Rotkehlchen
 
 Im Ordner `rotkehlchen/` liegt eine eigene Zyklus-App: Jahres- und Monatskalender, Vorhersage von Periode und Eisprung, Tageseinträge (Blutung, Sex, Beschwerden, Stimmung, Temperatur, Tests), Analyse mit Mustern, Praxisbericht und Teilen mit dem Partner. Kein Build nötig. Die Rechenregeln stehen in `rotkehlchen/logic.js`. Einträge bleiben auf dem Gerät und lassen sich mit einem Code verschlüsseln, eine Content Security Policy sperrt Verbindungen zu fremden Servern. Die App ist kein Verhütungsmittel. Schrift: Bricolage Grotesque, SIL Open Font License.
+
+## Vorfahrt
+
+Im Ordner `vorfahrt/` liegt eine eigene App für Kundenbesuche im Vertrieb. Vorher: Termine der nächsten 14 Tage und Kundendaten aus Salesforce aufs Gerät laden (oder einen Bericht als CSV importieren), offline lesen oder vorlesen lassen. Vor Ort: Beobachtungen festhalten, Gespräch aufnehmen. Danach: transkribieren, Notizen erstellen, Protokoll und Aufgaben nach Bestätigung an Salesforce übergeben. Kein Build nötig. Mit Demodaten lässt sich alles ohne Zugang ansehen.
+
+- Daten und Aufnahmen liegen mit einem Code verschlüsselt auf dem Gerät. Eine Content Security Policy erlaubt nur Verbindungen zu Salesforce, Anthropic und OpenAI.
+- Salesforce braucht einmalig eine External Client App und eine CORS-Freigabe. Die Anleitung mit den passenden Adressen steht in der App unter Einstellungen.
+- Automatische Notizen brauchen eigene Schlüssel: OpenAI für das Transkript (`gpt-transcribe`), Claude für die Notizen.
+- `logic.js` enthält die Regeln, `app.js` Speicher, Schnittstellen und Oberfläche. `claude-sdk.js` ist das gebündelte Paket `@anthropic-ai/sdk` 1.25.0 (Lizenz liegt daneben). Schrift: Barlow, SIL Open Font License.
