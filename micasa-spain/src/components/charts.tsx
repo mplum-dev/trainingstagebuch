@@ -9,7 +9,7 @@ const nice = (v: number) => {
 };
 
 /** Säulen je Monat. Ein Wert je Säule, der gewählte Monat steht im Klartext darüber. */
-export function MonthChart({ months, year }: { months: number[]; year: number }) {
+export function MonthChart({ months, year, title }: { months: number[]; year: number; title?: string }) {
   const { t, locale } = useI18n();
   const top = months.indexOf(Math.max(...months));
   const [picked, setPicked] = useState<number | null>(null);
@@ -18,7 +18,7 @@ export function MonthChart({ months, year }: { months: number[]; year: number })
   return (
     <figure>
       <figcaption className="flex items-baseline justify-between gap-4">
-        <span className="font-medium">{t("x.byMonth")}</span>
+        <span className="font-medium">{title ?? t("x.byMonth")}</span>
         <span className="num text-muted" aria-live="polite">{monthName(active, locale, "long")}: <b className="font-semibold text-ink">{money(months[active], locale)}</b></span>
       </figcaption>
       <div className="mt-4 grid grid-cols-[auto_1fr] gap-x-3">

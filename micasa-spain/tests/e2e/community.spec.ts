@@ -1,0 +1,69 @@
+import { readFileSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+
+const errors: string[] = [];
+test.beforeEach(async ({ page }) => {
+  errors.length = 0;
+  page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.clock.setFixedTime(new Date("2026-12-28T10:00:00+01:00"));
+  await page.addInitScript(() => sessionStorage.setItem("micasa-mode", "demo"));
+});
+test.afterEach(() => expect(errors).toEqual([]));
+const upload = (page: Page, name: string, csv: string) => page.locator("input[type=file]").setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(csv) });
+
+test("Eigentümer sieht nur das eigene Konto", async ({ page }) => {
+  await page.goto("/app/community");
+  await expect(page.getByRole("heading", { level: 1, name: "Residencial Demo" })).toBeVisible();
+  await expect(page.getByText("250,00 €", { exact: true })).toBeVisible();
+  await expect(page.getByText(/2026: 1\.800,00\s€ gefordert, 1\.550,00\s€ davon bezahlt/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Wartung des Schwimmbads" })).toBeVisible();
+  await expect(page.getByText("Corte de agua"), "geplante Mitteilung").toHaveCount(0);
+  await expect(page.locator("main")).not.toContainText("611");
+  await page.getByRole("button", { name: "Original anzeigen" }).first().click();
+  await expect(page.getByRole("heading", { name: "Mantenimiento de la piscina" })).toBeVisible();
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Kontoauszug als PDF" }).click()]);
+  expect(file.suggestedFilename()).toBe("micasa-634-2026-12-28.pdf");
+  expect(readFileSync(await file.path()).subarray(0, 5).toString()).toBe("%PDF-");
+});
+
+test("Verwaltung: Zahlung eintragen, stornieren, Eigentümer sieht den neuen Stand", async ({ page }) => {
+  await page.goto("/admin/units/view?id=00000000-0000-4000-8000-130000000048");
+  await expect(page.getByRole("heading", { name: "Einheit 634" })).toBeVisible();
+  await page.getByRole("button", { name: "Zahlung eintragen" }).click();
+  await page.getByLabel("Betrag in Euro").fill("250"); await page.getByRole("button", { name: "Speichern" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText("0,00 €").first()).toBeVisible(); await expect(page.getByText("Überfällig")).toHaveCount(0);
+  await page.getByRole("button", { name: "Stornieren: 250,00 €, 28.12.2026" }).click();
+  await page.getByLabel("Grund").fill("Falsche Wohnung"); await page.getByRole("dialog").getByRole("button", { name: "Stornieren" }).click();
+  await expect(page.getByText("Storniert: Falsche Wohnung")).toBeVisible(); await expect(page.getByText("Überfällig")).toBeVisible();
+  await page.goto("/admin/settings"); await expect(page.getByText(/Zahlung geändert, 250,00\s€: Falsche Wohnung/)).toBeVisible();
+});
+
+test("Import: Fehler werden benannt, dieselbe Datei legt nichts doppelt an", async ({ page }) => {
+  await page.goto("/admin/import");
+  const csv = "Einheit;Datum;Betrag;Verwendungszweck\n634;27.12.2026;250,00;Rest\n999;27.12.2026;10;\n311;27.12.2026;-5;\n";
+  await upload(page, "zahlungen.csv", csv);
+  await expect(page.getByLabel("Einheit", { exact: true })).toHaveValue("0");
+  await page.getByRole("button", { name: "Prüfen" }).click();
+  await expect(page.getByText("1 neu")).toBeVisible(); await expect(page.getByText("2 mit Fehler")).toBeVisible(); await expect(page.getByText("Diese Einheit gibt es nicht")).toBeVisible();
+  const go = page.getByRole("button", { name: "1 Zeilen importieren" });
+  await expect(go).toBeDisabled(); await page.getByLabel(/Ich habe die Zeilen geprüft/).check(); await go.click();
+  await expect(page.getByRole("status").filter({ hasText: "1 Zeilen übernommen, 2 ausgelassen." })).toBeVisible();
+  await upload(page, "zahlungen.csv", csv); await page.getByRole("button", { name: "Prüfen" }).click();
+  await expect(page.getByText("0 neu")).toBeVisible(); await expect(page.getByText("1 schon vorhanden")).toBeVisible();
+  await expect(page.getByRole("button", { name: /importieren$/ })).toHaveCount(0);
+  await page.goto("/app/community"); await expect(page.getByText("Sie haben alles bezahlt, was bisher fällig war.")).toBeVisible();
+});
+
+test("Hausgeld festlegen und Mitteilung veröffentlichen", async ({ page }) => {
+  await page.goto("/admin/fees");
+  await page.getByRole("button", { name: "Hausgeld festlegen" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Betrag im Jahr in Euro").fill("1.200"); await expect(dialog.getByText("192 Forderungen, zusammen 57.600,00 €")).toBeVisible();
+  await dialog.getByRole("button", { name: "Hausgeld festlegen" }).click(); await expect(dialog).toHaveCount(0);
+  await page.goto("/admin/news"); await page.getByRole("button", { name: "Neue Mitteilung" }).click();
+  await dialog.getByLabel("Überschrift").first().fill("Tor defekt"); await dialog.getByLabel("Text").first().fill("Bitte den Seiteneingang nutzen.");
+  await dialog.getByRole("button", { name: "Mit KI übersetzen" }).click(); await expect(page.getByText(/In der Demo wird nichts an eine KI geschickt/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Veröffentlichen" }).click(); await expect(dialog).toHaveCount(0);
+  await page.goto("/app/community"); await expect(page.getByRole("heading", { name: "Tor defekt" })).toBeVisible();
+});

@@ -9,7 +9,7 @@ const device = (name: string) => ({ ...devices[name], browserName: "chromium" as
 // Ohne lokales Supabase laufen nur die Demo-Tests. NEXT_PUBLIC_-Werte landen beim Bauen im Programm, deshalb baut der Test selbst.
 const env = {
   ...(live ? { NEXT_PUBLIC_SUPABASE_URL: T.TEST_SUPABASE_URL!, NEXT_PUBLIC_SUPABASE_ANON_KEY: T.TEST_SUPABASE_ANON_KEY!, SUPABASE_SERVICE_ROLE_KEY: T.TEST_SUPABASE_SERVICE_KEY! } : {}),
-  NEXT_PUBLIC_APP_URL: "http://localhost:3000", ANTHROPIC_API_KEY: "test", ANTHROPIC_BASE_URL: "http://127.0.0.1:4010", CRON_SECRET: "cron-test",
+  NEXT_PUBLIC_APP_URL: "http://localhost:3000", NEXT_PUBLIC_COMMUNITY_LIVE: "true", ANTHROPIC_API_KEY: "test", ANTHROPIC_BASE_URL: "http://127.0.0.1:4010", CRON_SECRET: "cron-test",
 };
 export default defineConfig({
   testDir: "tests/e2e", workers: 3, retries: 0, timeout: 45_000, reporter: "list", expect: { timeout: 8000 },

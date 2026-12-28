@@ -82,7 +82,7 @@ export class DemoStore implements Store {
   async analyze(): Promise<Doc> { throw new StoreError("demo_ai"); }
   async deleteAccount() {
     await files("readwrite", (s) => s.clear());
-    localStorage.removeItem(KEY);
+    localStorage.removeItem(KEY); localStorage.removeItem("micasa-demo-community-v1");
     this.data = demoSnapshot();
   }
   async checkout(): Promise<string> { throw new StoreError("demo_billing"); }

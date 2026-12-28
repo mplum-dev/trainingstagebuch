@@ -10,6 +10,8 @@ const DEMO = "micasa-mode";
 export const enterDemo = () => sessionStorage.setItem(DEMO, "demo");
 export const leaveDemo = () => sessionStorage.removeItem(DEMO);
 export { supabaseConfigured };
+/** Nur im Browser aufrufen */
+export const isDemo = () => !supabaseConfigured || sessionStorage.getItem(DEMO) === "demo";
 
 export const FILE_TYPES: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 export const MAX_FILE = 10 * 1024 * 1024;
@@ -49,7 +51,7 @@ export function DataProvider({ children, fallback, onSignedOut }: { children: Re
     let alive = true;
     (async () => {
       let s: Store;
-      if (!supabaseConfigured || sessionStorage.getItem(DEMO) === "demo") s = new DemoStore();
+      if (isDemo()) s = new DemoStore();
       else {
         const { data } = await supabase().auth.getSession();
         if (!data.session) return onSignedOut("none");

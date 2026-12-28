@@ -1,20 +1,13 @@
 // Echter Ablauf mit lokalem Supabase und nachgestellter KI.
-import { createHmac } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { expect, test } from "@playwright/test";
+import { totp } from "../totp";
 
 const T = process.env, url = T.TEST_SUPABASE_URL!, mailpit = "http://127.0.0.1:54324";
 test.skip(!url, "Lokales Supabase fehlt");
 const admin = () => createClient(url, T.TEST_SUPABASE_SERVICE_KEY!, { auth: { persistSession: false } });
 const password = "sicheres-passwort-1";
 
-function totp(secret: string, at = Date.now()) {
-  const bits = [...secret].map((c) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0")).join("");
-  const key = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2))), n = Buffer.alloc(8);
-  n.writeBigUInt64BE(BigInt(Math.floor(at / 30000)));
-  const h = createHmac("sha1", key).update(n).digest(), o = h[19] & 15;
-  return String((h.readUInt32BE(o) & 0x7fffffff) % 1e6).padStart(6, "0");
-}
 async function mailLink(to: string) {
   for (let i = 0; i < 40; i++) {
     const r = await (await fetch(`${mailpit}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`)).json();

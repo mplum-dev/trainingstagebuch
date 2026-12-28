@@ -6,8 +6,12 @@ import { PublicShell } from "@/components/public-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/form";
 import { enterDemo, leaveDemo, supabaseConfigured } from "@/lib/data";
+import { INVITE_KEY } from "@/lib/flags";
 import { useI18n } from "@/lib/i18n";
 import { supabase } from "@/lib/store/supabase";
+
+/** Wer über eine Einladung kommt, landet nach der Anmeldung wieder dort. */
+const target = () => (localStorage.getItem(INVITE_KEY) ? "/invite" : "/app");
 
 type Mode = "signIn" | "signUp" | "reset" | "newPassword" | "mfa" | "checkMail" | "resetSent";
 
@@ -22,7 +26,7 @@ export default function Auth() {
     leaveDemo();
     const { data } = await supabase().auth.mfa.getAuthenticatorAssuranceLevel();
     if (data?.nextLevel === "aal2" && data.currentLevel !== "aal2") setMode("mfa");
-    else router.replace("/app");
+    else router.replace(target());
   };
 
   useEffect(() => {
@@ -59,7 +63,7 @@ export default function Auth() {
       } else if (mode === "mfa") {
         const { data } = await auth.mfa.listFactors();
         const { error } = await auth.mfa.challengeAndVerify({ factorId: data?.totp[0]?.id ?? "", code: String(f.get("code")).replace(/\s/g, "") });
-        if (error) setError(t("s.mfaWrong")); else router.replace("/app");
+        if (error) setError(t("s.mfaWrong")); else router.replace(target());
       }
     } catch { setError(t("a.failed")); } finally { setBusy(false); }
   }

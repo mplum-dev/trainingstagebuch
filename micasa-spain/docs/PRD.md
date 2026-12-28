@@ -13,6 +13,10 @@
 3. Kosten je Monat und Kategorie
 4. Modelo 210 vorbereiten, mit Rechenweg und Quelle; abgegeben wird selbst
 
+## Gemeinschaften
+
+Hausverwaltungen pflegen Einheiten, Hausgeld und Mitteilungen einmal, Eigentümer sehen ihr Konto selbst und in ihrer Sprache. Der Zugang zur Gemeinschaft hängt nicht am privaten Tarif. Gemessen werden eingeladene, registrierte und aktive Eigentümer, abgerufene Kontoauszüge und gelesene Mitteilungen. Umfang, Rollen und Stand: [COMMUNITIES.md](COMMUNITIES.md).
+
 ## Tarife
 
 Kostenlos 0 €, Premium 9,99 €, Premium Plus 19,99 € im Monat. Preise stammen aus der Vorgabe, Kontingente sind Annahmen.

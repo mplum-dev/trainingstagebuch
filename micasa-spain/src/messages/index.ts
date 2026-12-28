@@ -1,11 +1,12 @@
 import type { Locale } from "@/lib/types";
+import { communityMessages } from "./community";
 
 /** Reihenfolge der Spalten. Eine neue Sprache ist eine weitere Spalte; TypeScript meldet jede Lücke. */
 export const LOCALES = ["de", "en", "es"] as const satisfies readonly Locale[];
 type Entry = readonly [de: string, en: string, es: string];
 const define = <K extends string>(m: Record<K, Entry>) => m;
 
-export const messages = define({
+export const messages = { ...communityMessages, ...define({
   "nav.home": ["Übersicht", "Overview", "Resumen"],
   "nav.documents": ["Dokumente", "Documents", "Documentos"],
   "nav.tasks": ["Aufgaben", "Tasks", "Tareas"],
@@ -540,6 +541,6 @@ export const messages = define({
   "l.legal": ["Impressum und Datenschutz", "Legal notice and privacy", "Aviso legal y privacidad"],
   "legal.title": ["Impressum und Datenschutz", "Legal notice and privacy", "Aviso legal y privacidad"],
   "legal.text": ["Diese Seite ist ein Platzhalter. Vor dem Start müssen hier der Betreiber mit Anschrift, die vollständige Datenschutzerklärung und die Liste der Auftragsverarbeiter stehen. Bis dahin dürfen keine echten Kundendaten verarbeitet werden.", "This page is a placeholder. Before launch it must name the operator and address, the full privacy policy and the list of processors. Until then, no real customer data may be processed.", "Esta página es provisional. Antes del lanzamiento debe incluir el titular y su dirección, la política de privacidad completa y la lista de encargados del tratamiento. Hasta entonces no se pueden tratar datos reales de clientes."],
-});
+}) };
 
 export type MessageKey = keyof typeof messages;

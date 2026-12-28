@@ -51,6 +51,12 @@ export default function Landing() {
           </div>
         </section>
 
+        <section className="mx-auto mt-24 max-w-6xl px-5 sm:px-8">
+          <h2 className="text-3xl sm:text-4xl">{t("l.adminTitle")}</h2>
+          <p className="mt-5 max-w-prose text-lg text-muted">{t("l.adminText")}</p>
+          <Button asChild size="lg" variant="secondary" className="mt-6"><Link href="/admin" onClick={enterDemo}>{t("l.adminDemo")}</Link></Button>
+        </section>
+
         <section className="mt-24 bg-[#17493a] py-20 text-[#f7f4ee]">
           <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-16">
             <div>

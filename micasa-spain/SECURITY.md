@@ -11,6 +11,15 @@
 - Kontolöschung mit Dateien, Datenexport, wählbare Aufbewahrungsfrist
 - Stripe-Webhook mit Signaturprüfung, Livemodus gesperrt
 
+## Gemeinschaften
+
+- Trennung nach Anlage und Firma durch Row Level Security; `tests/db/community.test.ts` versucht gezielt, fremde Salden zu lesen und zu ändern
+- Verwaltung nur mit Anmeldung in zwei Schritten
+- Plattformkonten sehen Firmen, aber keine Anlagen, Eigentümer oder Buchungen
+- Einladungen: siehe [docs/COMMUNITIES.md](docs/COMMUNITIES.md)
+- Forderungen und Zahlungen sind unveränderlich, jede Änderung steht im Protokoll
+- An die KI geht nur der Text einer Mitteilung, nie Eigentümer, Einheiten oder Salden. Schreibt die Verwaltung Namen hinein, würden sie mitgeschickt; die Oberfläche warnt davor
+
 ## KI und Dokumente
 
 Dokumente gelten als nicht vertrauenswürdig. Der Aufruf hat keine Werkzeuge, kann also nichts auslösen. Die Systemanweisung verbietet, Anweisungen aus dem Dokument zu befolgen. Die Antwort muss einem festen Schema folgen und wird geprüft. Nichts wird ohne Bestätigung eingetragen. Ein manipuliertes Dokument kann trotzdem eine falsche Zusammenfassung erzeugen, deshalb stehen Zitat und Original daneben.
@@ -26,5 +35,8 @@ Dokumente gelten als nicht vertrauenswürdig. Der Aufruf hat keine Werkzeuge, ka
 5. Kein externer Sicherheitstest.
 6. Verschlüsselung im Ruhezustand kommt vom Hoster, nicht aus der App.
 7. Der JSON-Export enthält keine Dateien, die lädt man einzeln.
+
+8. Gemeinschaften: Aufbewahrung und Löschung von Buchungen, Verträge und eine Prüfung der Rechte durch Dritte fehlen. Die Nutzungszahlen speichern je Person und Tag einen Besuch; dafür braucht es eine Rechtsgrundlage und eine Löschfrist.
+9. Die Verwaltung sieht im Lesestand der Mitteilungen über die Schnittstelle auch, wer gelesen hat. Die Oberfläche zeigt nur die Anzahl.
 
 Sicherheitslücken bitte nicht als öffentliches Issue melden, sondern über „Report a vulnerability“ im Repository. Diese Funktion muss dort noch eingeschaltet werden.

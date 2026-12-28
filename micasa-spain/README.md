@@ -14,6 +14,8 @@ Verwaltung, Fristen und Steuern für Eigentümer einer Immobilie in Spanien. Ers
 | Dokumente in privatem Speicher | fertig, gegen lokales Supabase getestet |
 | KI-Übersetzung und -Auswertung | programmiert, **nur mit nachgestellter KI getestet** |
 | Modelo 210 in sieben Schritten, Eigennutzung und Vermietung | fertig als Schätzung, **nicht steuerlich abgenommen** |
+| Begleitete Abgabe des Modelo 210 in sechs Schritten | fertig, **das amtliche Formular wurde noch nie ausgefüllt** |
+| Verwaltung von Gemeinschaften: Einheiten, Hausgeld, Import, Mitteilungen | in der Demo nutzbar, gegen lokales Supabase getestet, für echte Anlagen ausgeschaltet |
 | Stripe-Abos | programmiert, **noch nie gegen Stripe ausgeführt** |
 | Erinnerungen per E-Mail | Logik getestet, **Versand über Resend noch nie ausgeführt** |
 
@@ -63,6 +65,8 @@ NEXT_PUBLIC_BASE_PATH=/trainingstagebuch/micasa npm run build:demo   # Ergebnis 
 
 Der Demo-Build überschreibt auch `.next`. Danach vor `npm start` erneut `npm run build` ausführen.
 
+`NEXT_PUBLIC_DEMO_COMMUNITY` ändert den Namen der Beispielanlage.
+
 ## Vor dem Livegang
 
 - Steuerberatung prüft die Regeln, siehe [docs/TAX_SOURCES.md](docs/TAX_SOURCES.md)
@@ -72,6 +76,6 @@ Der Demo-Build überschreibt auch `.next`. Danach vor `npm start` erneut `npm ru
 - Echter Test mit KI, Stripe und E-Mail, mit erfundenen Dokumenten
 - Kontingente und Preise mit den tatsächlichen KI-Kosten abgleichen; die Zahlen in `src/lib/plans.ts` sind Annahmen
 
-Weitere Unterlagen: [Produkt](docs/PRD.md), [Architektur](ARCHITECTURE.md), [Fahrplan](ROADMAP.md).
+Weitere Unterlagen: [Produkt](docs/PRD.md), [Gemeinschaften](docs/COMMUNITIES.md), [Architektur](ARCHITECTURE.md), [Fahrplan](ROADMAP.md).
 
 Schrift: Instrument Sans, SIL Open Font License. Zeichnungen und Beispielbrief sind eigene, erfundene Inhalte. Die Fotos der Apartmentanlage stammen vom Projektinhaber; Aufnahmedaten sind entfernt.
