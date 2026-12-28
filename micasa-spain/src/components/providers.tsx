@@ -10,5 +10,5 @@ export function Providers({ children, nonce }: { children: ReactNode; nonce?: st
       navigator.serviceWorker.register(`${base}/sw.js`, { scope: `${base}/` }).catch(() => {});
     }
   }, []);
-  return <ThemeProvider attribute="class" defaultTheme="system" disableTransitionOnChange nonce={nonce}><I18nProvider>{children}</I18nProvider></ThemeProvider>;
+  return <ThemeProvider attribute="class" storageKey="micasa-theme" defaultTheme="system" disableTransitionOnChange nonce={nonce}><I18nProvider>{children}</I18nProvider></ThemeProvider>;
 }

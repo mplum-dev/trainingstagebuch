@@ -24,4 +24,4 @@ Im Ordner `rotkehlchen/` liegt eine eigene Zyklus-App: Jahres- und Monatskalende
 
 ## MiCasa Spain
 
-Im Ordner `micasa-spain/` liegt eine eigene App für Eigentümer von Immobilien in Spanien: Übersicht, Dokumente, Fristen, Kosten und Vorbereitung des Modelo 210. Sie braucht einen Server (Next.js und Supabase) und läuft nicht über GitHub Pages, nur ihre Demo lässt sich statisch bauen. Stand: MVP in Entwicklung, siehe `micasa-spain/README.md`.
+Im Ordner `micasa-spain/` liegt eine eigene App für Eigentümer von Immobilien in Spanien: Übersicht, Dokumente, Fristen, Kosten und Vorbereitung des Modelo 210. Sie braucht einen Server (Next.js und Supabase) und läuft nicht über GitHub Pages, nur ihre Demo liegt als fertiger Build in `micasa/`. Stand: MVP in Entwicklung, siehe `micasa-spain/README.md`.

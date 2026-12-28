@@ -58,7 +58,7 @@ npm run test:e2e     # Browser: Handy, iPad, Desktop
 Nur die Demo als statische Dateien, etwa für GitHub Pages:
 
 ```bash
-NEXT_PUBLIC_BASE_PATH=/trainingstagebuch/micasa-spain/demo npm run build:demo   # Ergebnis in .next-demo
+NEXT_PUBLIC_BASE_PATH=/trainingstagebuch/micasa npm run build:demo   # Ergebnis in .next-demo
 ```
 
 Der Demo-Build überschreibt auch `.next`. Danach vor `npm start` erneut `npm run build` ausführen.
