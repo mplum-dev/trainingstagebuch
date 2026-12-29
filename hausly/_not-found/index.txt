@@ -1,0 +1,32 @@
+1:"$Sreact.fragment"
+4:"/trainingstagebuch/hausly/_next/static/chunks/1as9xfmj77v57.js"
+5:"/trainingstagebuch/hausly/_next/static/chunks/1a_2x4dwxgucj.js"
+6:I[39756,["$4","$5"],"default"]
+7:I[37457,["$4","$5"],"default"]
+a:I[47257,["$4","$5"],"ClientPageRoot"]
+b:"/trainingstagebuch/hausly/_next/static/chunks/0myts6xv7mpzb.js"
+c:"/trainingstagebuch/hausly/_next/static/chunks/3qms5_ydf66t8.js"
+d:I[29306,["$4","$5","$b","$c"],"default"]
+10:I[97367,["$4","$5"],"OutletBoundary"]
+11:"$Sreact.suspense"
+13:"ViewportBoundary"
+14:I[97367,["$4","$5"],"$13"]
+16:"MetadataBoundary"
+17:I[97367,["$4","$5"],"$16"]
+19:I[68027,["$4","$5"],"default",1]
+:HL["/trainingstagebuch/hausly/_next/static/chunks/43y_c688vgzx7.css","style"]
+8:X
+9:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$La",null,{"Component":"$d","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@e","$@f"]}}],[["$","script","script-0",{"src":"/trainingstagebuch/hausly/_next/static/chunks/0myts6xv7mpzb.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/trainingstagebuch/hausly/_next/static/chunks/3qms5_ydf66t8.js","async":true,"nonce":"$undefined"}]],["$","$L10",null,{"children":["$","$11",null,{"name":"Next.MetadataOutlet","children":"$@12"}]}]]}],"p":false,"v":null}}]]
+3:[["children",{"s":"/_not-found","h":512,"d":{"r":["$","$1","c",{"children":[null,["$","$L6",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L7",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":false,"v":"$8"},"c":"$Q9"}]]
+0:{"P":null,"c":["","_not-found",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/trainingstagebuch/hausly/_next/static/chunks/43y_c688vgzx7.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/trainingstagebuch/hausly/_next/static/chunks/1as9xfmj77v57.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/trainingstagebuch/hausly/_next/static/chunks/1a_2x4dwxgucj.js","async":true,"nonce":"$undefined"}]],"$L2"]}],"p":false,"v":null},"c":"$Q3"},"h":{"r":["$","$1","h",{"children":[["$","meta",null,{"name":"robots","content":"noindex"}],["$","$L14",null,{"children":"$L15"}],["$","$L17",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$11",null,{"name":"Next.Metadata","children":"$L18"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$19",[["$","link","0",{"rel":"stylesheet","href":"/trainingstagebuch/hausly/_next/static/chunks/43y_c688vgzx7.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"mOv22FyOzDRqgimszj5xz"}
+1a:I[85266,["$4","$5"],"Providers"]
+1b:"/trainingstagebuch/hausly/_next/static/chunks/391nlsl5ard9u.js"
+1c:I[58298,["$4","$5","$1b","$c"],"default"]
+8:C
+2:["$","html",null,{"lang":"de","suppressHydrationWarning":true,"children":["$","body",null,{"children":["$","$L1a",null,{"nonce":"$undefined","children":["$","$L6",null,{"parallelRouterKey":"children","error":"$1c","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/trainingstagebuch/hausly/_next/static/chunks/391nlsl5ard9u.js","async":true,"nonce":"$undefined"}],["$","script","script-1",{"src":"/trainingstagebuch/hausly/_next/static/chunks/3qms5_ydf66t8.js","async":true,"nonce":"$undefined"}]],"template":["$","$L7",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","$Ld",null,{}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]}]
+e:{}
+f:"$9:0:1:d:r:props:children:0:props:serverProvidedParams:params"
+15:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#f7f4ee","media":"(prefers-color-scheme: light)"}],["$","meta","3",{"name":"theme-color","content":"#0f1613","media":"(prefers-color-scheme: dark)"}]]
+1d:I[27201,["$4","$5"],"IconMark"]
+12:null
+18:[["$","title","0",{"children":"Hausly"}],["$","meta","1",{"name":"description","content":"Nachrichten, Schäden, Hausgeld und Fristen für Eigentümer und Hausverwaltungen in Europa."}],["$","link","2",{"rel":"manifest","href":"/trainingstagebuch/hausly/manifest.webmanifest","crossOrigin":"$undefined"}],["$","meta","3",{"name":"mobile-web-app-capable","content":"yes"}],["$","meta","4",{"name":"apple-mobile-web-app-title","content":"Hausly"}],["$","meta","5",{"name":"apple-mobile-web-app-status-bar-style","content":"default"}],["$","link","6",{"rel":"icon","href":"/trainingstagebuch/hausly/icons/icon-192.png"}],["$","link","7",{"rel":"apple-touch-icon","href":"/trainingstagebuch/hausly/icons/icon-180.png"}],["$","$L1d","8",{}]]
