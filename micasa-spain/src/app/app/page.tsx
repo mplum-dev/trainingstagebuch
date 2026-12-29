@@ -63,7 +63,7 @@ export default function Dashboard() {
           {main.market_value != null && snap.properties.length === 1 && <p className="sm:text-right"><span className="num block text-2xl font-semibold tracking-tight">{money(main.market_value, locale, 0)}</span><span className="text-sm opacity-80">{t("home.value")}</span></p>}
         </div>
       </header>
-      {(COMMUNITY_LIVE || store.mode === "demo") && <div className="xl:col-span-2"><Shortcuts /></div>}
+      {(COMMUNITY_LIVE || store.mode === "demo") && <div className="xl:col-span-2"><Shortcuts ask /></div>}
 
       <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5">
       <Card>

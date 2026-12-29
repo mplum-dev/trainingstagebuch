@@ -21,6 +21,6 @@ export function sse(body, stop = "end_turn") {
 if (process.argv[2] === "serve") createServer((req, res) => {
   let raw = ""; req.on("data", (c) => (raw += c)); req.on("end", () => {
     if (!req.url.startsWith("/v1/messages")) return res.writeHead(200).end("ok");
-    res.writeHead(200, { "content-type": "text/event-stream" }).end(sse(raw.includes("Du übersetzt Mitteilungen") ? news : sample));
+    res.writeHead(200, { "content-type": "text/event-stream" }).end(sse(raw.includes("du wählst nur aus") ? { kind: "answer", number: 1 } : raw.includes("Du übersetzt Mitteilungen") ? news : sample));
   });
 }).listen(4010);

@@ -3,6 +3,7 @@ import { Mail, Phone } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { Ask } from "@/components/community/ask";
 import { BudgetView } from "@/components/community/budget";
 import { OwnerIssues } from "@/components/community/issues";
 import { Conversation } from "@/components/community/messages";
@@ -66,6 +67,7 @@ function Community() {
         </div>
       </div>
       {a && <OwnerReminder account={a} />}
+      <div className="mb-5"><Ask key={a?.unit.id} unit={a?.unit.id ?? null} /></div>
       <div className="mb-5"><Shortcuts count={{ message: waiting(data, false), news: news.filter((n) => !read.has(n.id)).length }} /></div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[1.25fr_1fr]">
         {a ? (

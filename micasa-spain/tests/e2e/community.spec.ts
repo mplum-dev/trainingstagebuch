@@ -131,3 +131,33 @@ test("Schnellzugriff öffnet die Schadensmeldung", async ({ page }) => {
   await page.goto("/app"); await page.getByRole("link", { name: "Schaden melden" }).click();
   await expect(page.getByRole("dialog").getByLabel("Wo?")).toBeVisible();
 });
+
+test("Frage: sofort beantwortet, sonst zum Menschen, Notfall ans Telefon", async ({ page }) => {
+  await page.goto("/app"); await page.getByRole("link", { name: "Frage stellen" }).click();
+  const box = page.locator("#ask"), ask = async (q: string) => { await box.getByLabel("Was möchten Sie wissen?").fill(q); await box.getByRole("button", { name: "Antwort suchen" }).click(); };
+  await ask("Wann ist der Pool offen?"); await expect(box.getByText(/täglich von 9 bis 21 Uhr/)).toBeVisible(); await expect(box.getByText(/Freigegeben von Ihrer Hausverwaltung/)).toBeVisible();
+  await box.getByRole("button", { name: "Das hilft mir" }).click(); await expect(box.getByText("Gern geschehen.")).toBeVisible();
+  await ask("Es riecht nach Gas"); await expect(box.getByRole("link", { name: "112 anrufen" })).toHaveAttribute("href", "tel:112");
+  await ask("Warum habe ich eine Mahnung bekommen?"); await expect(box.getByText("Das klärt ein Mensch mit Ihnen")).toBeVisible();
+  await ask("Wann ist die nächste Versammlung?"); await expect(box.getByText("Dazu gibt es noch keine Antwort")).toBeVisible();
+  // Vor dem Tipp ist nichts verschickt
+  await expect(page.locator("#message")).not.toContainText("nächste Versammlung");
+  await box.getByRole("button", { name: "An Hausverwaltung senden" }).click(); await expect(page.locator("#message").getByText("Wann ist die nächste Versammlung?")).toBeVisible();
+  await page.goto("/admin/answers"); await expect(page.getByText("65", { exact: true })).toBeVisible();
+});
+
+test("Verwaltung macht aus einer Antwort eine für alle", async ({ page }) => {
+  await page.goto("/admin/messages"); await page.getByRole("link", { name: /634 Demo-Eigentümer/ }).click();
+  await page.getByRole("link", { name: "Als Antwort für alle vorbereiten" }).click();
+  const dialog = page.getByRole("dialog"), release = dialog.getByRole("button", { name: "Freigeben" }), q = dialog.getByLabel("Frage", { exact: true }).first(), a = dialog.getByLabel("Antwort", { exact: true }).first();
+  await expect(a).toHaveValue(/La copia estará lista/); await expect(release).toBeDisabled();
+  await dialog.getByLabel("Geschrieben auf").selectOption("de"); await q.fill("Wo steht die Leiter?"); await a.fill("Im Keller, Frau Demo-Eigentümer 634 hat 20 € bezahlt.");
+  await expect(dialog.getByText(/könnte persönlich sein/)).toContainText("20 €"); await dialog.getByLabel(/Ich habe geprüft/).check();
+  // Jede Änderung hebt die Prüfung wieder auf
+  await a.fill("Im Keller neben den Fahrrädern."); await expect(release).toBeDisabled(); await expect(dialog.getByText(/könnte persönlich sein/)).toHaveCount(0);
+  await dialog.getByLabel(/Ich habe geprüft/).check(); await release.click(); await expect(dialog).toHaveCount(0);
+  await page.goto("/app/community?go=ask"); const box = page.locator("#ask"); await box.getByLabel("Was möchten Sie wissen?").fill("Wo finde ich eine Leiter?"); await box.getByRole("button", { name: "Antwort suchen" }).click(); await expect(box.getByText("Im Keller neben den Fahrrädern.")).toBeVisible();
+  // Zurückgezogen heißt weg
+  await page.goto("/admin/answers"); const card = page.getByRole("listitem").filter({ hasText: "Wo steht die Leiter?" }); await card.getByRole("button", { name: "Zurückziehen" }).click(); await expect(card.getByText("Entwurf")).toBeVisible();
+  await page.goto("/app/community"); await box.getByLabel("Was möchten Sie wissen?").fill("Wo finde ich eine Leiter?"); await box.getByRole("button", { name: "Antwort suchen" }).click(); await expect(box.getByText("Dazu gibt es noch keine Antwort")).toBeVisible();
+});

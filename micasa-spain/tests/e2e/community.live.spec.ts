@@ -70,12 +70,24 @@ test("Von der Einladung der Hausverwaltung bis zum Konto des Eigentümers", asyn
     await page.goto("/admin/messages"); await page.getByRole("link", { name: /Eva Muster/ }).click(); await expect(page.getByRole("list", { name: "Bisherige Nachrichten" }).getByText("Wann kommt der Maler?")).toBeVisible();
     await page.getByLabel("Ihre Nachricht").fill("Am Montag."); await page.getByRole("button", { name: "Senden" }).click(); await expect(page.getByText("Nachricht gesendet")).toBeVisible();
     await mine.reload(); await expect(mine.getByText("Am Montag.")).toBeVisible();
+    // Frage: ohne Sammlung an die Verwaltung, danach sofort beantwortet, erst über Stichwörter, dann mit (nachgestellter) KI
+    const box2 = mine.locator("#ask"), ask = async (q: string) => { await box2.getByLabel("Was möchten Sie wissen?").fill(q); await box2.getByRole("button", { name: "Antwort suchen" }).click(); };
+    await ask("Wann ist der Pool offen?"); await expect(box2.getByText("Dazu gibt es noch keine Antwort")).toBeVisible();
+    await page.goto("/admin/answers"); await page.getByRole("button", { name: "Neue Antwort" }).click(); await dialog.getByLabel("Frage", { exact: true }).first().fill("Wann ist der Pool geöffnet?"); await dialog.getByLabel("Antwort", { exact: true }).first().fill("Von 9 bis 21 Uhr.");
+    await dialog.getByLabel(/Ich habe geprüft/).check(); await dialog.getByRole("button", { name: "Freigeben" }).click(); await expect(dialog).toHaveCount(0);
+    await mine.reload(); await ask("Wann ist der Pool offen?"); await expect(box2.getByText("Von 9 bis 21 Uhr.")).toBeVisible(); await expect(box2.getByText("Über Stichwörter gefunden")).toBeVisible(); await box2.getByRole("button", { name: "Das hilft mir" }).click();
+    await page.getByRole("switch", { name: "Suche mit KI" }).click(); await expect(page.getByRole("switch", { name: "Suche mit KI" })).toBeChecked();
+    await mine.reload(); await ask("Badezeiten?"); await expect(box2.getByText("Von der KI aus den freigegebenen Antworten ausgesucht")).toBeVisible();
+    await page.reload(); await expect(page.getByText("1-mal geholfen", { exact: false })).toBeVisible();
     // Eigentümer kommen weder über die Oberfläche noch über die Schnittstelle in die Verwaltung.
     await mine.goto("/admin"); await expect(mine.getByText("Sie verwalten noch keine Anlage.")).toBeVisible();
     const token = (await owner.db.auth.getSession()).data.session!.access_token, cid = (await root.from("communities").select("id").eq("company_id", company).single()).data!.id;
     const body = { community_id: cid, from: "es", title: "a", body: "b" };
     expect((await mine.request.post("/api/community/translate", { data: body })).status()).toBe(401);
     expect((await mine.request.post("/api/community/translate", { data: body, headers: { authorization: `Bearer ${token}` } })).status()).toBe(403);
+    expect((await mine.request.post("/api/community/draft", { data: body, headers: { authorization: `Bearer ${token}` } })).status()).toBe(403);
+    expect((await mine.request.post("/api/community/ask", { data: { community_id: cid, question: "Pool?" } })).status()).toBe(401);
+    expect((await mine.request.post("/api/community/ask", { data: { community_id: crypto.randomUUID(), question: "Pool?" }, headers: { authorization: `Bearer ${token}` } })).status()).toBe(403);
   } finally {
     if (company) {
       const ids = (await root.from("communities").select("id").eq("company_id", company)).data!.map((c) => c.id);

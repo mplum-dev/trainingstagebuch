@@ -1,5 +1,5 @@
 "use client";
-import { BellRing, Building2, ChartColumn, FileUp, HandCoins, Megaphone, MessagesSquare, PiggyBank, Settings, UserRound, Wrench } from "lucide-react";
+import { BellRing, BookOpenCheck, Building2, ChartColumn, FileUp, HandCoins, Megaphone, MessagesSquare, PiggyBank, Settings, UserRound, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -19,7 +19,7 @@ import { useI18n } from "@/lib/i18n";
 
 const NAV = [
   { group: null, items: [{ href: "/admin", key: "ad.home", icon: ChartColumn }] },
-  { group: "ad.gTalk", items: [{ href: "/admin/messages", key: "ms.title", icon: MessagesSquare }, { href: "/admin/issues", key: "ad.issues", icon: Wrench }, { href: "/admin/news", key: "ad.news", icon: Megaphone }] },
+  { group: "ad.gTalk", items: [{ href: "/admin/messages", key: "ms.title", icon: MessagesSquare }, { href: "/admin/answers", key: "aw.title", icon: BookOpenCheck }, { href: "/admin/issues", key: "ad.issues", icon: Wrench }, { href: "/admin/news", key: "ad.news", icon: Megaphone }] },
   { group: "ad.gMoney", items: [{ href: "/admin/fees", key: "ad.fees", icon: HandCoins }, { href: "/admin/reminders", key: "ad.reminders", icon: BellRing }, { href: "/admin/budget", key: "ad.budget", icon: PiggyBank }] },
   { group: "ad.gBase", items: [{ href: "/admin/units", key: "ad.units", icon: Building2 }, { href: "/admin/import", key: "ad.import", icon: FileUp }, { href: "/admin/settings", key: "ad.settings", icon: Settings }] },
 ] as const;

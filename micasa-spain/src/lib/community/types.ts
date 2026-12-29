@@ -13,7 +13,7 @@ export type IssueStatus = "new" | "progress" | "done";
 export type CommunityRole = "company_admin" | "community_admin" | "president" | "owner";
 
 export type Company = { id: string; name: string; contact_email: string; contact_phone: string };
-export type Community = { id: string; company_id: string; name: string; municipality: string; country: string; payment_info: string };
+export type Community = { id: string; company_id: string; name: string; municipality: string; country: string; payment_info: string; /** Suche mit KI für Eigentümer, von der Verwaltung eingeschaltet */ ai_answers: boolean };
 export type Building = { id: string; community_id: string; name: string };
 export type Unit = { id: string; community_id: string; building_id: string | null; label: string; coefficient: number | null };
 export type Ownership = { id: string; community_id: string; unit_id: string; user_id: string | null; owner_name: string; email: string; locale: Locale; share_percent: number; valid_from: string | null; valid_to: string | null };
@@ -23,6 +23,8 @@ export type BudgetLine = { id: string; community_id: string; year: number; categ
 export type CommunityExpense = { id: string; community_id: string; category: BudgetCategory; title: string; amount: number; spent_on: string };
 export type NewsText = { title: string; body: string };
 export type Announcement = { id: string; community_id: string; category: NewsCategory; source_locale: Locale; texts: Partial<Record<Locale, NewsText>>; ai_translated: boolean; publish_at: string };
+/** Antwort der Verwaltung auf eine häufige Frage. title ist die Frage, body die Antwort. Eigentümer sehen nur freigegebene. */
+export type Answer = { id: string; community_id: string; company_wide: boolean; source_locale: Locale; texts: Partial<Record<Locale, NewsText>>; ai_translated: boolean; published: boolean; helped: number; updated_at: string };
 export type NewsRead = { announcement_id: string; community_id: string; user_id: string };
 /** Von der Verwaltung geprüfte und freigegebene Nachricht. Danach unveränderlich. */
 export type PaymentReminder = { id: string; community_id: string; unit_id: string; locale: Locale; amount: number; subject: string; body: string; released_at: string };
@@ -44,14 +46,14 @@ export type Metrics = { invited: number; activated: number; active30: number; st
 export type CommunityTables = {
   communities: Community; buildings: Building; units: Unit; ownerships: Ownership; charges: Charge; payments: Payment;
   budget_lines: BudgetLine; community_expenses: CommunityExpense; announcements: Announcement; import_batches: ImportBatch;
-  payment_reminders: PaymentReminder; payment_notices: PaymentNotice; issues: Issue; issue_details: IssueDetail; messages: Message;
+  payment_reminders: PaymentReminder; payment_notices: PaymentNotice; issues: Issue; issue_details: IssueDetail; messages: Message; answers: Answer;
 };
 /** Alles, was die angemeldete Person in einer Anlage sehen darf */
 export type CommunityData = {
   community: Community; company: Company | null; role: CommunityRole;
   buildings: Building[]; units: Unit[]; ownerships: Ownership[]; charges: Charge[]; payments: Payment[]; announcements: Announcement[]; reads: NewsRead[];
   budget_lines: BudgetLine[]; community_expenses: CommunityExpense[]; import_batches: ImportBatch[]; invitations: Invitation[]; audit: Audit[];
-  payment_reminders: PaymentReminder[]; payment_notices: PaymentNotice[]; issues: Issue[]; issue_details: IssueDetail[]; messages: Message[];
+  payment_reminders: PaymentReminder[]; payment_notices: PaymentNotice[]; issues: Issue[]; issue_details: IssueDetail[]; messages: Message[]; answers: Answer[];
   totals: { units: number; charged: number; received: number } | null; metrics: Metrics | null;
 };
 export type CommunityAccess = { userId: string; platform: boolean; companies: Company[]; communities: { community: Community; role: CommunityRole }[]; needsMfa: boolean };

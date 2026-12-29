@@ -19,6 +19,7 @@
 - Einladungen: siehe [docs/COMMUNITIES.md](docs/COMMUNITIES.md)
 - Forderungen und Zahlungen sind unveränderlich, jede Änderung steht im Protokoll
 - An die KI geht nur der Text einer Mitteilung, Nachricht, Schadensmeldung oder Antwort, nie Eigentümer, Einheiten oder Salden. Schreibt jemand Namen hinein, würden sie mitgeschickt; bei Texten der Verwaltung warnt die Oberfläche davor
+- Fragen gehen nur an die KI, wenn die Verwaltung die Suche eingeschaltet hat. E-Mail-Adressen, Kontonummern und Telefonnummern werden vorher entfernt, Namen nicht. Die Person sieht den Hinweis vor dem Absenden. Ob das als Rechtsgrundlage reicht, ist vor echten Daten zu klären
 
 ## KI und Dokumente
 
@@ -38,6 +39,7 @@ Dokumente gelten als nicht vertrauenswürdig. Der Aufruf hat keine Werkzeuge, ka
 
 8. Gemeinschaften: Aufbewahrung und Löschung von Buchungen, Verträge und eine Prüfung der Rechte durch Dritte fehlen. Die Nutzungszahlen speichern je Person und Tag einen Besuch; dafür braucht es eine Rechtsgrundlage und eine Löschfrist.
 9. Schadensmeldungen und ihre Fotos bleiben nach dem Löschen eines Kontos bei der Anlage, ohne Bezug zur Person. Eine Löschfrist fehlt. Das Foto selbst kann weiter etwas Persönliches zeigen.
-10. Die Verwaltung sieht im Lesestand der Mitteilungen über die Schnittstelle auch, wer gelesen hat. Die Oberfläche zeigt nur die Anzahl.
+10. Die Wortliste für Notfälle, Schulden und Streit kann nicht jede Formulierung kennen.
+11. Die Verwaltung sieht im Lesestand der Mitteilungen über die Schnittstelle auch, wer gelesen hat. Die Oberfläche zeigt nur die Anzahl.
 
 Sicherheitslücken bitte nicht als öffentliches Issue melden, sondern über „Report a vulnerability“ im Repository. Diese Funktion muss dort noch eingeschaltet werden.

@@ -1,5 +1,6 @@
 "use client";
 import { Languages, Send } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useToast } from "@/components/toast";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ function Bubble({ m, mine, manager }: { m: Message; mine: boolean; manager: bool
       <p className="mt-1 whitespace-pre-line break-words" lang={other && !original ? locale : m.locale}>{shown}</p>
       {other && <Button variant="link" onClick={() => setOriginal(!original)}>{t(original ? "n.translation" : "n.original")}</Button>}
       {foreign && !other && (manager ? <Button variant="link" disabled={busy} onClick={translate}><Languages aria-hidden />{t(busy ? "n.translating" : "n.translate")}</Button> : <p className="mt-1 text-sm text-muted">{t("n.onlyOriginal", { lang: LANGUAGE[m.locale] })}</p>)}
+      {mine && manager && <Link href={`/admin/answers?from=${m.id}`} className="inline-flex min-h-11 items-center text-green underline underline-offset-4">{t("aw.fromHere")}</Link>}
       {mine && m.read_at && <p className="mt-1 text-sm text-muted">{t("ms.read")}</p>}
     </li>
   );

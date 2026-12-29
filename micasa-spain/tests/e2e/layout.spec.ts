@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const pages = ["/", "/auth", "/legal", "/app", "/app/documents", "/app/tasks", "/app/expenses", "/app/tax", "/app/tax/modelo-210", "/app/properties", "/app/properties?edit=new", "/app/settings", "/app/more", "/app/community", "/invite",
-  "/admin", "/admin/units", "/admin/units/view?id=00000000-0000-4000-8000-130000000048", "/admin/fees", "/admin/reminders", "/admin/issues", "/admin/messages", "/admin/import", "/admin/news", "/admin/budget", "/admin/settings"];
+  "/admin", "/admin/units", "/admin/units/view?id=00000000-0000-4000-8000-130000000048", "/admin/fees", "/admin/reminders", "/admin/issues", "/admin/messages", "/admin/answers", "/admin/import", "/admin/news", "/admin/budget", "/admin/settings"];
 
 test.describe.configure({ mode: "parallel" });
 for (const locale of ["de", "es"]) for (const width of [320, null]) test(`Kein seitliches Scrollen (${locale}, ${width ?? "Gerätebreite"})`, async ({ page }, info) => {

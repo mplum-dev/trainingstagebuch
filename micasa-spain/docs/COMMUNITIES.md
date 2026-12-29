@@ -11,6 +11,7 @@ Erweitert Hausly um Eigentümergemeinschaften. Die privaten Funktionen bleiben u
 | 3 Austausch | Mitteilungen in drei Sprachen, geplant, mit Lesestand | gebaut, Übersetzung **nur mit nachgestellter KI getestet** |
 | 3 Austausch | Zahlungserinnerungen mit Freigabe, gemeldete Zahlungen, Schadensmeldungen mit Foto und Stand | gebaut, gegen lokales Supabase getestet, Versand macht die Verwaltung selbst |
 | 3 Austausch | Direkte Nachrichten zwischen Eigentümer und Verwaltung | gebaut, gegen lokales Supabase getestet, ohne Benachrichtigung per E-Mail |
+| 3 Austausch | Fragen und freigegebene Antworten, Suche nach Stichwörtern oder mit KI | gebaut, gegen lokales Supabase getestet, KI **nur mit nachgestellter KI getestet** |
 | 3 Austausch | Dokumente der Gemeinschaft, Versand per E-Mail, Push, Versammlungen | **offen** |
 | 4 Vertrieb | Abrechnung je Einheit, eigenes Erscheinungsbild, KI-Assistenten, WhatsApp Business | **offen** |
 
@@ -53,6 +54,7 @@ companies ─< communities ─< buildings ─< units ─< ownerships >─ Konto
 | Schaden an Gemeinschaftsflächen | – | alles, antworten | alles, antworten | Ort, Art, Stand, Antwort | Ort, Art, Stand, Antwort |
 | Schaden in der Wohnung, jede Beschreibung und jedes Foto | – | lesen | lesen | – | nur eigene |
 | Nachrichten | – | lesen, schreiben | lesen, schreiben | – | nur das eigene Gespräch |
+| Freigegebene Antworten | – | schreiben, auch für alle Anlagen der Firma | schreiben, nur für die eigene Anlage | lesen | lesen |
 | Protokoll | – | lesen | lesen | – | – |
 
 Hausverwaltung, Verwalter und Plattform brauchen die Anmeldung in zwei Schritten. Ohne sie liefert die Datenbank keine Daten. Wer mehrere Rollen hat, bekommt die Rechte aller. Durchgesetzt wird das in Postgres, die Oberfläche blendet nur aus.
@@ -68,6 +70,14 @@ Hausverwaltung, Verwalter und Plattform brauchen die Anmeldung in zwei Schritten
 ## Nachrichten
 
 Ein Gespräch gehört zu einer Einheit und einer Person, Miteigentümer sehen es nicht. Der Wortlaut ist unveränderlich, die Verwaltung darf nur Übersetzungen eingegangener Nachrichten ablegen. „Gelesen“ setzt allein die Gegenseite über `read_messages`. Eigentümer schreiben höchstens 30 Nachrichten am Tag. Mit dem Konto einer Person verschwinden auch ihre Nachrichten. Wer in der Verwaltung geschrieben hat, wird nicht festgehalten.
+
+## Fragen und Antworten
+
+`answers` enthält nur, was die Verwaltung selbst schreibt und freigibt, höchstens 200 Einträge je Anlage. Fragen der Eigentümer werden nicht gespeichert. Aus einem Gespräch lässt sich ein Entwurf vorbereiten; freigeben geht erst, wenn jemand bestätigt hat, dass nichts Persönliches darin steht. Die Oberfläche weist auf gefundene Namen, Einheiten und Beträge hin, ersetzt das Lesen aber nicht.
+
+Ablauf einer Frage: Notfälle, Schulden, Streit und Recht erkennt eine Wortliste (`gate`), sie gehen nie an die KI. Danach sucht die KI, wenn die Verwaltung sie eingeschaltet hat (`communities.ai_answers`, anfangs aus), sonst die Stichwortsuche. Die KI schreibt keine Antwort, sie nennt nur die Nummer eines freigegebenen Eintrags. Ist sie nicht erreichbar oder das Kontingent verbraucht (20 je Person und Tag, 300 je Anlage und Monat), übernimmt die Stichwortsuche. An die Verwaltung geht eine Frage erst, wenn die Person darauf tippt.
+
+„Das hilft mir“ zählt je Person einmal. Wer geklickt hat, kann niemand lesen.
 
 ## Länder
 

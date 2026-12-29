@@ -245,6 +245,31 @@ describe.skipIf(!url)("Eigentümergemeinschaften", () => {
     expect((await send(ben, Array.from({ length: 29 }, () => m(u2, ben.id, false)))).error).toBeNull(); expect((await send(ben, m(u2, ben.id, false))).error?.message).toBe("message_limit");
   });
 
+  it("Antworten: Entwürfe intern, Freigegebenes nur für die eigene Anlage oder Firma, zählen einmal", async () => {
+    const a = (community_id: string, x = {}) => ({ community_id, company_wide: false, published: false, source_locale: "de", texts: { de: { title: "Pool?", body: "Von 9 bis 21 Uhr." } }, ...x }), add = (u: U, r: object) => u.db.from("answers").insert(r);
+    const [draft, open] = ok(await admin.db.from("answers").insert([a(community), a(community, { published: true })]).select()).map((x) => x.id as string);
+    for (const [u, r, why] of [[ben, a(community), "Eigentümer"], [chair, a(community), "Vorsitz"], [rival, a(community), "fremde Verwaltung"], [admin, a(other), "fremde Anlage"], [admin, a(community, { company_wide: true }), "für alle Anlagen nur die Leitung"], [admin, a(community, { helped: 99 }), "Zähler"], [admin, a(community, { texts: { en: { title: "x", body: "y" } } }), "ohne Original"]] as const) expect((await add(u, r)).error, why).toBeTruthy();
+    expect((await rows(ben, "answers")).map((x) => x.id)).toEqual([open]); expect(await rows(admin, "answers")).toHaveLength(2);
+    for (const u of [rival, platform]) expect(await rows(u, "answers"), u.email).toEqual([]);
+    expect((await createClient(url, anon, opt).from("answers").select("id")).data ?? []).toEqual([]);
+    for (const u of [ben, chair, rival]) { expect((await u.db.from("answers").update({ published: false }).eq("id", open).select()).data ?? [], u.email).toEqual([]); await u.db.from("answers").delete().eq("id", open); }
+    expect(await rows(admin, "answers")).toHaveLength(2); expect((await admin.db.from("answers").update({ company_wide: true }).eq("id", open)).error).toBeTruthy();
+    // Helfen zählt je Person einmal, Entwürfe und Fremde gar nicht, und wer es war, sieht niemand
+    for (let i = 0; i < 3; i++) await ben.db.rpc("answer_helped", { p_answer: open });
+    expect((await ben.db.rpc("answer_helped", { p_answer: draft })).error?.message).toBe("forbidden"); expect((await rival.db.rpc("answer_helped", { p_answer: open })).error?.message).toBe("forbidden");
+    expect((await rows(admin, "answers")).find((x) => x.id === open)!.helped).toBe(1); for (const u of [ben, admin, boss]) expect((await u.db.from("answer_votes").select("*")).data ?? []).toEqual([]);
+    // Firmenweit: gilt in der zweiten Anlage derselben Firma, nicht bei der Konkurrenz
+    ok(await boss.db.from("communities").insert({ company_id: company, name: "Anlage C" })); const second = ok(await boss.db.from("communities").select("id").eq("name", "Anlage C").single()).id;
+    ok(await boss.db.from("answers").insert([a(second, { company_wide: true, published: true }), a(second, { published: true }), a(second, { company_wide: true })]).select());
+    const list = async (u: U, p_community: string) => (ok(await u.db.rpc("community_answers", { p_community })) as unknown[]).length;
+    expect(await list(ben, community)).toBe(2); expect(await rows(ben, "answers")).toHaveLength(2); expect(await list(admin, community)).toBe(3); expect(await list(rival, community)).toBe(0); expect(await rows(rival, "answers")).toEqual([]);
+    expect((await admin.db.from("answers").update({ published: false }).eq("community_id", second).select()).data).toEqual([]);
+    // Kontingent nur über den Server. Dass Fragen nicht das Übersetzen verbrauchen, zeigt der Test zu den Übersetzungen weiter unten.
+    expect((await ben.db.rpc("reserve_answer", { p_community: community, p_user: ben.id })).error).toBeTruthy();
+    const got = await Promise.all(Array.from({ length: 22 }, () => root.rpc("reserve_answer", { p_community: community, p_user: ben.id }))); expect(got.filter((x) => x.data === true)).toHaveLength(20);
+    expect((await ben.db.from("communities").update({ ai_answers: true }).eq("id", community).select()).data).toEqual([]);
+  });
+
   it("Konto löschen entfernt den Zugang, die Buchungen der Anlage bleiben", async () => {
     await root.auth.admin.deleteUser(ben.id);
     expect(ok(await admin.db.from("ownerships").select("user_id").eq("id", o2).single()).user_id).toBeNull();

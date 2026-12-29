@@ -2,10 +2,11 @@ import { supabase } from "@/lib/store/supabase";
 import { StoreError } from "@/lib/store/types";
 import type { Locale } from "@/lib/types";
 import type { CommunityStore } from "./store";
-import type { Audit, Community, CommunityAccess, CommunityData, CommunityRole, CommunityTables, Company, Invitation, IssueDetail, NewIssue, NewsRead, NewsText } from "./types";
+import type { AskResult } from "./answers";
+import type { Answer, Audit, Community, CommunityAccess, CommunityData, CommunityRole, CommunityTables, Company, Invitation, IssueDetail, NewIssue, NewsRead, NewsText } from "./types";
 import { isManager } from "./types";
 
-const KNOWN = /^(forbidden|invite_\w+|issue_\w+|message_\w+|ledger_\w+)$/;
+const KNOWN = /^(forbidden|invite_\w+|issue_\w+|message_\w+|answer_\w+|ledger_\w+)$/;
 const fail = (e: { message?: string; code?: string }): never => { throw new StoreError(e.code === "23505" ? "duplicate" : e.code === "23503" ? "in_use" : KNOWN.test(e.message ?? "") ? e.message! : "save_failed"); };
 const CONFLICT: Partial<Record<keyof CommunityTables, string>> = { charges: "community_id,source_key", payments: "community_id,source_key", units: "community_id,label", buildings: "community_id,name", ownerships: "unit_id,owner_name,email", payment_reminders: "unit_id,released_on" };
 
@@ -53,7 +54,7 @@ export class SupabaseCommunityStore implements CommunityStore {
     const community = await this.db.from("communities").select("*, companies(*)").eq("id", id).single();
     if (community.error) throw new StoreError("load_failed");
     const { companies: company, ...own } = community.data as Community & { companies: Company | null };
-    const [buildings, units, ownerships, charges, payments, announcements, reads, budget_lines, community_expenses, import_batches, invitations, audit, totals, metrics, payment_reminders, payment_notices, issues, issue_details, messages] = await Promise.all([
+    const [buildings, units, ownerships, charges, payments, announcements, reads, budget_lines, community_expenses, import_batches, invitations, audit, totals, metrics, payment_reminders, payment_notices, issues, issue_details, messages, answers] = await Promise.all([
       this.all<never>("buildings", id), this.all<never>("units", id), this.all<never>("ownerships", id), this.all<never>("charges", id), this.all<never>("payments", id),
       this.all<never>("announcements", id, "publish_at"), this.all<NewsRead>("announcement_reads", id, "read_at"),
       role === "owner" ? none : this.all<never>("budget_lines", id), role === "owner" ? none : this.all<never>("community_expenses", id),
@@ -63,8 +64,9 @@ export class SupabaseCommunityStore implements CommunityStore {
       role === "president" ? this.rpc<CommunityData["totals"]>("community_totals", { p_community: id }) : null,
       manage ? this.rpc<CommunityData["metrics"]>("pilot_metrics", { p_community: id }) : null,
       this.all<never>("payment_reminders", id, "released_at"), this.all<never>("payment_notices", id, "created_at"), this.all<never>("issues", id, "created_at"), this.all<never>("issue_details", id), this.all<never>("messages", id, "created_at"),
+      this.rpc<Answer[]>("community_answers", { p_community: id }),
     ]);
-    return { community: own, company, role, buildings, units, ownerships, charges, payments, announcements, reads, budget_lines, community_expenses, import_batches, invitations, audit, totals, metrics, payment_reminders, payment_notices, issues, issue_details, messages };
+    return { community: own, company, role, buildings, units, ownerships, charges, payments, announcements, reads, budget_lines, community_expenses, import_batches, invitations, audit, totals, metrics, payment_reminders, payment_notices, issues, issue_details, messages, answers };
   }
 
   async insert<K extends keyof CommunityTables>(table: K, rows: Partial<CommunityTables[K]>[]) {
@@ -94,11 +96,15 @@ export class SupabaseCommunityStore implements CommunityStore {
   async readMessages(p_unit: string, p_owner: string, p_manager: boolean) { await this.rpc("read_messages", { p_unit, p_owner, p_manager }); }
   async issuePhoto(d: IssueDetail) { return d.photo ? (await this.db.storage.from("issues").createSignedUrl(`${d.community_id}/${d.id}.jpg`, 300)).data?.signedUrl ?? null : null; }
   async track(community_id: string, kind: string) { await this.db.from("community_activity").insert({ community_id, kind }); }
-  async translate(community_id: string, from: Locale, text: NewsText) {
+  async translate(community_id: string, from: Locale, text: NewsText) { return (await this.api<{ texts: Partial<Record<Locale, NewsText>> }>("translate", { community_id, from, ...text })).texts; }
+  async draft(community_id: string, from: Locale, text: NewsText) { return (await this.api<{ texts: Partial<Record<Locale, NewsText>> }>("draft", { community_id, from, ...text })).texts; }
+  ask(community_id: string, question: string) { return this.api<AskResult>("ask", { community_id, question }); }
+  async helped(p_answer: string) { await this.rpc("answer_helped", { p_answer }); }
+  private async api<T>(path: string, body: object): Promise<T> {
     const { data } = await this.db.auth.getSession();
-    const r = await fetch("/api/community/translate", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` }, body: JSON.stringify({ community_id, from, ...text }) }).catch(() => { throw new StoreError("offline"); });
+    const r = await fetch(`/api/community/${path}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token ?? ""}` }, body: JSON.stringify(body) }).catch(() => { throw new StoreError("offline"); });
     const json = await r.json().catch(() => ({}));
     if (!r.ok) throw new StoreError(json.error ?? "internal");
-    return json.texts;
+    return json as T;
   }
 }
