@@ -30,3 +30,12 @@ Im Ordner `vorfahrt/` liegt eine eigene App für Kundenbesuche im Vertrieb. Vorh
 - Salesforce braucht einmalig eine External Client App und eine CORS-Freigabe. Die Anleitung mit den passenden Adressen steht in der App unter Einstellungen.
 - Automatische Notizen brauchen eigene Schlüssel: OpenAI für das Transkript (`gpt-transcribe`), Claude für die Notizen.
 - `logic.js` enthält die Regeln, `app.js` Speicher, Schnittstellen und Oberfläche. `claude-sdk.js` ist das gebündelte Paket `@anthropic-ai/sdk` 1.25.0 (Lizenz liegt daneben). Schrift: Barlow, SIL Open Font License.
+
+## Restezauber
+
+Im Ordner `restezauber/` liegt eine eigene Koch-App: Kühlschrank fotografieren oder ansagen, was noch da ist, vier kreative Gerichte bekommen, dann Schritt für Schritt kochen, mit Sprachbefehlen, Vorlesen und Timern. Rückfragen zum Rezept gehen per Sprache, Text oder Foto. Kein Build nötig.
+
+- Derselbe Code läuft auf zwei Wegen. Als Seite in Claude (Artefakt) antwortet Claude über das Konto des Betrachters, ohne Schlüssel. Als Web-App über GitHub Pages (`…/restezauber/`) braucht sie einen eigenen Claude-Schlüssel, der unverschlüsselt im Browser liegt.
+- Fürs Artefakt den Block zwischen `<!--pwa-->` und `<!--/pwa-->` aus `index.html` entfernen und mit `style.css`, `logic.js`, `app.js` und `gabarito.woff2` veröffentlichen.
+- `logic.js` enthält Sprachbefehle, Zutatenerkennung und Prüfung der Antworten, `app.js` alles Übrige. Spracherkennung macht der Browser (Safari, Chrome), im Artefakt das Diktat von Claude.
+- `claude-sdk.js` ist das gebündelte Paket `@anthropic-ai/sdk` 1.25.0 (Lizenz liegt daneben). Schrift: Gabarito, SIL Open Font License.

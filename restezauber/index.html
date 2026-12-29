@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Restezauber</title>
+<meta name="claude:search" content="Koch-App für Reste: Man fotografiert, was in der Küche noch da ist, oder sagt es an. Claude erkennt die Zutaten, schlägt kreative Gerichte vor und führt mit Sprachbefehlen, Vorlesen und Timern durchs Rezept. Gelbe Seite mit gezeichnetem Kühlschrank. Auch: Rezeptfinder, Kühlschrank-App, Kochassistent.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--pwa-->
+<!-- Erlaubt nur Verbindungen zu Claude. Jede andere sperrt der Browser. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;connect-src 'self' https://api.anthropic.com;object-src 'none';form-action 'none';base-uri 'none'">
+<meta name="referrer" content="no-referrer"><meta name="description" content="Fotografieren, was noch da ist, und daraus Gerichte zaubern">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Restezauber">
+<meta name="theme-color" content="#ffd23f" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#24122b" media="(prefers-color-scheme:dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<!--/pwa-->
+<link rel="stylesheet" href="style.css">
+</head><body>
+<main id="m"></main>
+<form id="dock" autocomplete="off">
+  <div id="timer" aria-live="polite"></div>
+  <p id="hoert" role="status" hidden></p>
+  <div class="reihe">
+    <label class="rund" id="fotoL" title="Foto machen"><input type="file" id="foto" accept="image/*" capture="environment"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l1.500-2h5L16 5h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><circle cx="12" cy="12.500" r="4.200" class="aus"/></svg><span class="vh">Foto machen</span></label>
+    <input id="text" name="text" enterkeyhint="send" maxlength="500" aria-label="Zutaten oder Befehl eingeben">
+    <button class="rund" id="los" type="submit" title="Senden" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2.500-7.500z"/></svg><span class="vh">Senden</span></button>
+    <button class="rund mik" id="mik" type="button" aria-pressed="false" title="Sprechen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.500" y="2" width="7" height="12" rx="3.500"/><path class="strich" d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><span class="vh">Sprechen</span></button>
+  </div>
+</form>
+<dialog id="dlg" aria-labelledby="dh"></dialog>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="galerie" accept="image/*" multiple hidden>
+<script src="logic.js"></script><script src="app.js"></script></body></html>
