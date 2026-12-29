@@ -51,7 +51,7 @@ export type Suggestion = { key: string; property: Property; year: number; due: s
 export function suggestDeclarations(properties: Property[], declarations: TaxDeclaration[], tasks: Task[], now: string): Suggestion[] {
   const out: Suggestion[] = [];
   for (const p of properties) {
-    if (p.rental_status === "rented" || p.ownership_structure === "company") continue;
+    if (p.country !== "ES" || p.rental_status === "rented" || p.ownership_structure === "company") continue;
     for (const year of SUPPORTED_YEARS) {
       const { from, to } = TAX_RULES[year].ownUse;
       if (now > to || Number(now.slice(0, 4)) <= year) continue;
@@ -95,8 +95,8 @@ const fold = (line: string) => {
 /** Kalenderdatei mit Erinnerung, damit Fristen auch bei geschlossener App ankommen */
 export function toIcs(tasks: Task[], stamp = new Date()) {
   const now = stamp.toISOString().replace(/[-:]|\.\d+/g, "");
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MiCasa Spain//DE", ...tasks.filter((t) => t.due_date && !t.done_at).flatMap((t) => [
-    "BEGIN:VEVENT", `UID:${t.id}@micasa-spain`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${t.due_date!.replace(/-/g, "")}`,
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Hausly//DE", ...tasks.filter((t) => t.due_date && !t.done_at).flatMap((t) => [
+    "BEGIN:VEVENT", `UID:${t.id}@hausly`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${t.due_date!.replace(/-/g, "")}`,
     fold(`SUMMARY:${esc(t.title)}`), ...(t.notes ? [fold(`DESCRIPTION:${esc(t.notes)}`)] : []),
     "BEGIN:VALARM", "ACTION:DISPLAY", fold(`DESCRIPTION:${esc(t.title)}`), `TRIGGER:-P${t.remind_days}D`, "END:VALARM", "END:VEVENT",
   ]), "END:VCALENDAR", ""].join("\r\n");

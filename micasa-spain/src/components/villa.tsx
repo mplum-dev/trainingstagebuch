@@ -44,6 +44,6 @@ export function Villa({ label, className }: { label?: string; className?: string
 export const Logo = ({ className }: { className?: string }) => (
   <span className={cn("inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight", className)}>
     <svg viewBox="0 0 32 32" className="size-8" aria-hidden><rect width="32" height="32" rx="9" fill="var(--green)" /><path d="M8 25V14.5a8 8 0 0 1 16 0V25h-5v-9.500a3 3 0 0 0-6 0V25z" fill="var(--on-green)" /></svg>
-    MiCasa Spain
+    Hausly
   </span>
 );

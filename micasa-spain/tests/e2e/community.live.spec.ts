@@ -39,7 +39,7 @@ test("Von der Einladung der Hausverwaltung bis zum Konto des Eigentümers", asyn
     const first = (await platform.db.rpc("create_company", { p_name: "Verwaltung Test", p_email: boss.email })).data as string;
     const page = await open(boss, first);
     company = (await root.from("companies").select("id").eq("contact_email", boss.email).single()).data!.id;
-    await page.getByLabel("Name der Anlage").fill("Anlage Test"); await page.getByRole("button", { name: "Anlage anlegen" }).click();
+    await page.getByLabel("Name der Anlage").fill("Anlage Test"); await page.getByLabel("Land", { exact: true }).selectOption("ES"); await page.getByRole("button", { name: "Anlage anlegen" }).click();
     await expect(page.getByText("Noch keine Einheiten.")).toBeVisible();
     await load(page, "Einheiten", "Einheit;Gebäude\n1A;Haus 1\n1B;Haus 1");
     await load(page, "Eigentümer", `Einheit;Name;E-Mail\n1A;Eva Muster;${owner.email}\n1B;Otto Fremd;otto@example.com`);
@@ -65,6 +65,11 @@ test("Von der Einladung der Hausverwaltung bis zum Konto des Eigentümers", asyn
     await mine.getByRole("button", { name: "Schaden melden" }).click(); await box.getByLabel("Wo?").selectOption("apartment"); await box.getByLabel("Beschreibung").fill("Fleck an der Decke");
     await box.locator("input[type=file]").setInputFiles("public/demo/anlage-pool.jpg"); await box.getByRole("button", { name: "Meldung senden" }).click(); await expect(mine.getByRole("img", { name: "Meine Wohnung: Defekt" })).toBeVisible();
     await page.goto("/admin/issues"); await expect(page.getByText("Fleck an der Decke")).toBeVisible(); await expect(page.getByRole("img", { name: "Meine Wohnung: Defekt" })).toBeVisible();
+    // Direkte Nachricht hin und zurück
+    await mine.goto("/app/community?go=message"); await mine.getByLabel("Ihre Nachricht").fill("Wann kommt der Maler?"); await mine.getByRole("button", { name: "Senden" }).click(); await expect(mine.getByText("Wann kommt der Maler?")).toBeVisible();
+    await page.goto("/admin/messages"); await page.getByRole("link", { name: /Eva Muster/ }).click(); await expect(page.getByRole("list", { name: "Bisherige Nachrichten" }).getByText("Wann kommt der Maler?")).toBeVisible();
+    await page.getByLabel("Ihre Nachricht").fill("Am Montag."); await page.getByRole("button", { name: "Senden" }).click(); await expect(page.getByText("Nachricht gesendet")).toBeVisible();
+    await mine.reload(); await expect(mine.getByText("Am Montag.")).toBeVisible();
     // Eigentümer kommen weder über die Oberfläche noch über die Schnittstelle in die Verwaltung.
     await mine.goto("/admin"); await expect(mine.getByText("Sie verwalten noch keine Anlage.")).toBeVisible();
     const token = (await owner.db.auth.getSession()).data.session!.access_token, cid = (await root.from("communities").select("id").eq("company_id", company).single()).data!.id;

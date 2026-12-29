@@ -68,11 +68,11 @@ function ReportDialog({ unit, onClose }: { unit: string | null; onClose: () => v
 }
 
 /** Liste für Eigentümer. Fremde Meldungen zeigen nur Ort, Art, Stand und die Antwort der Verwaltung. */
-export function OwnerIssues({ unit }: { unit: string | null }) {
+export function OwnerIssues({ unit, start }: { unit: string | null; start?: boolean }) {
   const { t, locale } = useI18n();
   const { data } = useCommunityData();
   const title = useIssueTitle();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(Boolean(start));
   const limit = addDays(today(), -30), mine = new Map(data.issue_details.map((d) => [d.id, d]));
   const list = data.issues.filter((i) => i.status !== "done" || i.updated_at >= limit).sort((a, b) => Number(a.status === "done") - Number(b.status === "done") || b.created_at.localeCompare(a.created_at));
   return (

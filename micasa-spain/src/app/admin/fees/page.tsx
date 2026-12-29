@@ -58,7 +58,7 @@ export default function Fees() {
   const list = all.filter((a) => (!building || a.unit.building_id === building) && (!status || (status === "behind") === a.outstanding > 0));
   const row = (a: (typeof list)[number]) => { const due = a.charges.filter((c) => c.due_date <= now); return { charged: due.reduce((s, c) => s + cents(c.amount), 0) / 100, paid: due.reduce((s, c) => s + cents(c.paid), 0) / 100, names: (owners.get(a.unit.id) ?? []).map((o) => o.owner_name).join(", ") }; };
   const sum = totals(list, now);
-  const csv = () => download(`micasa-${now}.csv`, toCsv([[t("u.unit"), t("u.owner"), t("ak.charged"), t("f.paid"), t("f.open")], ...list.map((a) => { const r = row(a); return [a.unit.label, r.names, r.charged, r.paid, a.outstanding]; })]), "text/csv;charset=utf-8");
+  const csv = () => download(`hausly-${now}.csv`, toCsv([[t("u.unit"), t("u.owner"), t("ak.charged"), t("f.paid"), t("f.open")], ...list.map((a) => { const r = row(a); return [a.unit.label, r.names, r.charged, r.paid, a.outstanding]; })]), "text/csv;charset=utf-8");
   return (
     <>
       <PageHead title={t("ad.fees")}><Button variant="secondary" onClick={csv} disabled={!list.length}><Download aria-hidden />{t("f.export")}</Button><Button onClick={() => setPlan(true)} disabled={!data.units.length}><Plus aria-hidden />{t("f.plan")}</Button></PageHead>

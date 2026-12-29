@@ -63,7 +63,7 @@ export function StatementButton({ account, owner, onDone, variant = "secondary" 
         charges: account.charges, payments: data.payments.filter((p) => p.unit_id === account.unit.id && !p.reversed_at && p.status === "confirmed").sort((a, b) => a.paid_on.localeCompare(b.paid_on)),
         labels: { title: t("st.title"), as_of: t("o.asOf", { date: d(now) }), notice: `${store.mode === "demo" ? `${t("st.demo")} ` : ""}${t("st.notice")}`, charges: t("f.charges"), payments: t("f.payments"), due: t("f.due"), name: t("c.title"), amount: t("it.amount"), paid: t("f.paid"), open: t("f.open"), date: t("c.date"), reference: t("f.reference"), outstanding: t("ak.outstanding"), none: t("f.none") },
       });
-      download(`micasa-${account.unit.label.replace(/[^\w-]+/g, "_")}-${now}.pdf`, bytes as BlobPart, "application/pdf");
+      download(`hausly-${account.unit.label.replace(/[^\w-]+/g, "_")}-${now}.pdf`, bytes as BlobPart, "application/pdf");
       onDone?.();
     });
     setBusy(false);

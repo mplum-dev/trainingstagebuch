@@ -22,7 +22,7 @@ export default function Expenses() {
   const s = expenseSummary(property ? snap.expenses.filter((e) => e.property_id === property) : snap.expenses, year);
   const list = [...s.list].sort((a, b) => b.spent_on.localeCompare(a.spent_on));
   const name = (id: string | null) => snap.properties.find((p) => p.id === id)?.name ?? "";
-  const csv = () => download(`micasa-${year}.csv`, toCsv([[t("c.date"), t("c.category"), t("c.title"), t("c.property"), t("c.amount")], ...list.map((e) => [e.spent_on, t(`cat.${e.category}`), e.title, name(e.property_id), e.amount])]), "text/csv;charset=utf-8");
+  const csv = () => download(`hausly-${year}.csv`, toCsv([[t("c.date"), t("c.category"), t("c.title"), t("c.property"), t("c.amount")], ...list.map((e) => [e.spent_on, t(`cat.${e.category}`), e.title, name(e.property_id), e.amount])]), "text/csv;charset=utf-8");
   const pick = "min-h-11 rounded-full border bg-surface px-4";
   return (
     <div className="mx-auto max-w-4xl">

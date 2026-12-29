@@ -9,7 +9,7 @@ import { AnalysisError } from "./analyze";
 const text = z.object({ title: z.string(), body: z.string() });
 const schema = z.object({ de: text, en: text, es: text });
 
-export const translatePrompt = `Du übersetzt Mitteilungen einer Hausverwaltung in Spanien für Eigentümer aus verschiedenen Ländern und Schadensmeldungen dieser Eigentümer an die Hausverwaltung. Gib jeden Text auf Deutsch (Sie-Form), Englisch und Spanisch (usted) zurück.
+export const translatePrompt = `Du übersetzt Mitteilungen und Nachrichten zwischen einer Hausverwaltung in Europa und Eigentümern aus verschiedenen Ländern, auch Schadensmeldungen. Gib jeden Text auf Deutsch (Sie-Form), Englisch und Spanisch (usted) zurück.
 
 Übertrage den Inhalt vollständig und genau. Ergänze nichts, lasse nichts weg und ändere weder Beträge noch Daten, Uhrzeiten oder Namen. Schreibe schlicht und gut verständlich, auch für ältere Menschen. Spanische Fachbegriffe wie "derrama" übersetzt du sinngemäß.
 

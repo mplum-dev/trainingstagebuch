@@ -2,6 +2,7 @@
 import { Plus } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState, type FormEvent } from "react";
+import { CountrySelect } from "@/components/country-select";
 import { DeleteButton } from "@/components/delete-button";
 import { amountText } from "@/components/editors";
 import { PropertyImage } from "@/components/property-image";
@@ -69,7 +70,7 @@ function Editor({ property: p, onClose }: { property?: Property; onClose: () => 
     setBusy(true);
     const ok = await attempt(() => save("properties", {
       ...(p ? { id: p.id } : {}), ...nums, ownership_percent: share,
-      name: s("name"), address: s("address"), municipality: s("municipality"), purchase_date: s("purchase_date") || null,
+      name: s("name"), address: s("address"), municipality: s("municipality"), country: s("country"), purchase_date: s("purchase_date") || null,
       cadastral_reference: s("cadastral_reference").toUpperCase(), cadastral_revision_year: Number(s("cadastral_revision_year")) || null,
       ownership_structure: s("ownership_structure") as Property["ownership_structure"], rental_status: s("rental_status") as Property["rental_status"],
       manager_contact: s("manager_contact"), community_contact: s("community_contact"),
@@ -87,7 +88,7 @@ function Editor({ property: p, onClose }: { property?: Property; onClose: () => 
         <Card><CardTitle>{t("p.basics")}</CardTitle><div className={grid}>
           <Input wrap="sm:col-span-2" label={t("p.name")} name="name" required maxLength={120} hint={t("p.nameHint")} defaultValue={p?.name} />
           <Input wrap="sm:col-span-2" label={t("p.address")} name="address" maxLength={300} defaultValue={p?.address} />
-          <Input label={t("p.municipality")} name="municipality" maxLength={120} defaultValue={p?.municipality} />{amount("size_sqm", t("p.size"))}
+          <Input label={t("p.municipality")} name="municipality" maxLength={120} defaultValue={p?.municipality} /><CountrySelect value={p?.country} />{amount("size_sqm", t("p.size"))}
         </div></Card>
         <Card><CardTitle>{t("p.ownership")}</CardTitle><div className={grid}>
           <Input label={t("p.percent")} name="ownership_percent" inputMode="decimal" required defaultValue={String(p?.ownership_percent ?? 100).replace(".", ",")} error={errors.ownership_percent} />

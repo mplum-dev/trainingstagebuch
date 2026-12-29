@@ -24,7 +24,7 @@ export default function Tasks() {
         <CardTitle>{t("t.open")}</CardTitle>
         {open.length ? <ul className="mt-1 divide-y">{open.map((x) => <TaskRow key={x.id} task={x} onOpen={() => setEdit(x)} />)}</ul> : <p className="mt-3 text-muted">{t("t.none")}</p>}
         {open.some((x) => x.due_date) && (
-          <div className="mt-3 border-t pt-4"><Button variant="secondary" onClick={() => download("micasa-fristen.ics", toIcs(open), "text/calendar")}><CalendarPlus aria-hidden />{t("t.calendar")}</Button><p className="mt-2 text-sm text-muted">{t("t.calendarHint")}</p></div>
+          <div className="mt-3 border-t pt-4"><Button variant="secondary" onClick={() => download("hausly-fristen.ics", toIcs(open), "text/calendar")}><CalendarPlus aria-hidden />{t("t.calendar")}</Button><p className="mt-2 text-sm text-muted">{t("t.calendarHint")}</p></div>
         )}
       </Card>
       {done.length > 0 && <Card className="mt-5"><CardTitle>{t("t.done")}</CardTitle><ul className="mt-1 divide-y">{done.map((x) => <TaskRow key={x.id} task={x} onOpen={() => setEdit(x)} />)}</ul></Card>}

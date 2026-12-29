@@ -78,7 +78,7 @@ export default function ImportPage() {
         </fieldset>
         <div className="mt-6 flex flex-wrap gap-3">
           <label className={cn(buttonVariants(), "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-green")}><FileUp aria-hidden />{t("im.choose")}<input type="file" className="sr-only" accept=".xlsx,.csv,.txt" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void read(f); }} /></label>
-          <Button variant="secondary" onClick={() => download(`micasa-${kind}.csv`, toCsv([targets.map((x) => label(x.key)), SAMPLE[kind]]), "text/csv;charset=utf-8")}><Download aria-hidden />{t("im.template")}</Button>
+          <Button variant="secondary" onClick={() => download(`hausly-${kind}.csv`, toCsv([targets.map((x) => label(x.key)), SAMPLE[kind]]), "text/csv;charset=utf-8")}><Download aria-hidden />{t("im.template")}</Button>
         </div>
         <p className="mt-4 text-sm text-muted">{t("im.local")}</p>
       </Card>

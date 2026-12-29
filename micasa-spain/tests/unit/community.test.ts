@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { checkRows, decodeCsv, guessMapping, parseCsv, parseDay, type Existing } from "@/lib/community/import";
 import { account, accounts, chargeKey, monthly, planFees, totals } from "@/lib/community/ledger";
 import { demoCommunity } from "@/lib/community/demo-data";
+import { ownerView } from "@/lib/community/context";
+import { threads, unread } from "@/lib/community/messages";
 import { buildReminder, debtors, lastReminder } from "@/lib/community/reminder";
 import type { Charge, Ownership, Payment, Unit } from "@/lib/community/types";
 
@@ -102,5 +104,18 @@ describe("Zahlungserinnerung", () => {
   });
   it("Die Demo ist an jedem Tag im Jahr stimmig", () => {
     for (let m = 1; m <= 12; m++) for (const day of ["01", "15", "28"]) { const at = `2027-${String(m).padStart(2, "0")}-${day}`, d = demoCommunity(at); expect(d.issues, at).toHaveLength(4); if (day !== "15") expect([d.payment_reminders.length, d.payment_notices.length], at).toEqual([1, 1]); }
+  });
+});
+
+describe("Nachrichten", () => {
+  const d = demoCommunity(now);
+  it("ein Gespräch je Einheit und Person, neueste zuerst", () => {
+    const list = threads(d, true);
+    expect(list.map((x) => [x.unit.label, x.list.length, x.unread])).toEqual([["512", 1, 1], ["634", 2, 0]]);
+    expect(unread(d, true)).toBe(1); expect(unread(d, false)).toBe(1);
+  });
+  it("Eigentümeransicht enthält nur das eigene Gespräch", () => {
+    const mine = ownerView(d, "demo-owner").messages;
+    expect(mine).toHaveLength(2); expect(mine.every((m) => m.owner_id === "demo-owner")).toBe(true); expect(ownerView(d, "fremd").messages).toEqual([]);
   });
 });

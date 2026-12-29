@@ -3,7 +3,7 @@ import { DEMO_USER, demoCommunity } from "./demo-data";
 import type { CommunityStore } from "./store";
 import type { CommunityAccess, CommunityData, CommunityRole, CommunityTables, IssueDetail, NewIssue } from "./types";
 
-export const COMMUNITY_KEY = "micasa-demo-community-v2";
+export const COMMUNITY_KEY = "micasa-demo-community-v3";
 const UNIQUE: Partial<Record<keyof CommunityTables, (r: never) => string>> = {
   charges: (r: CommunityTables["charges"]) => r.source_key, payments: (r: CommunityTables["payments"]) => r.source_key, units: (r: CommunityTables["units"]) => r.label,
   buildings: (r: CommunityTables["buildings"]) => r.name, ownerships: (r: CommunityTables["ownerships"]) => `${r.unit_id}|${r.owner_name}|${r.email}`,
@@ -11,7 +11,7 @@ const UNIQUE: Partial<Record<keyof CommunityTables, (r: never) => string>> = {
 };
 const DEFAULTS = {
   units: { building_id: null, coefficient: null }, ownerships: { user_id: null, email: "", locale: "es", share_percent: 100, valid_from: null, valid_to: null }, charges: { cancelled_at: null, cancel_reason: null },
-  payments: { charge_id: null, reference: "", status: "confirmed", reversed_at: null, reverse_reason: null }, announcements: { ai_translated: false }, buildings: {}, budget_lines: {}, community_expenses: {}, import_batches: {}, communities: {}, payment_reminders: {}, payment_notices: { status: "open" }, issues: {}, issue_details: {},
+  payments: { charge_id: null, reference: "", status: "confirmed", reversed_at: null, reverse_reason: null }, announcements: { ai_translated: false }, buildings: {}, budget_lines: {}, community_expenses: {}, import_batches: {}, communities: {}, payment_reminders: {}, payment_notices: { status: "open" }, issues: {}, issue_details: {}, messages: { texts: {}, read_at: null },
 };
 
 /** Demo: dieselben Regeln wie in der Datenbank, aber alles bleibt in diesem Browser. */
@@ -35,7 +35,8 @@ export class DemoCommunityStore implements CommunityStore {
     const list = this.data[table as "charges"] as unknown as CommunityTables[K][], key = UNIQUE[table] as ((r: unknown) => string) | undefined, seen = new Set(key ? list.map(key) : []);
     const add = rows.map((r) => ({ ...DEFAULTS[table], id: crypto.randomUUID(), created_at: new Date().toISOString(), ...(table === "payment_reminders" ? { released_at: new Date().toISOString() } : {}), ...r }) as unknown as CommunityTables[K]).filter((r) => { if (!key) return true; const k = key(r); if (seen.has(k)) return false; seen.add(k); return true; });
     (this.data as unknown as Record<string, unknown[]>)[table] = [...add, ...list];
-    if (add.length === 1) this.log("insert", table, (add[0] as { id: string }).id, "amount" in add[0] ? { amount: (add[0] as { amount: number }).amount } : null);
+    // Nachrichten stehen wie in der Datenbank nicht im Protokoll.
+    if (add.length === 1 && table !== "messages") this.log("insert", table, (add[0] as { id: string }).id, "amount" in add[0] ? { amount: (add[0] as { amount: number }).amount } : null);
     this.commit();
     return add.length;
   }
@@ -49,7 +50,7 @@ export class DemoCommunityStore implements CommunityStore {
       if (table === "charges" && undo && this.data.payments.some((p) => p.charge_id === id && !p.reversed_at)) throw new StoreError("ledger_paid");
       Object.assign(row, patch, table === "issues" ? { updated_at: new Date().toISOString() } : {});
       if (ledger && undo) row.source_key = `x:${id}:${row.source_key}`;
-      this.log("update", table, id, ledger ? { amount: row.amount, cancel_reason: row.cancel_reason, reverse_reason: row.reverse_reason } : null);
+      if (table !== "messages") this.log("update", table, id, ledger ? { amount: row.amount, cancel_reason: row.cancel_reason, reverse_reason: row.reverse_reason } : null);
     }
     this.commit();
   }
@@ -79,6 +80,10 @@ export class DemoCommunityStore implements CommunityStore {
       if (!photo) throw e;
       detail.photo = false; delete detail.photo_data; this.commit(); return false;
     }
+  }
+  async readMessages(unit: string, owner: string, asManager: boolean) {
+    for (const m of this.data.messages) if (m.unit_id === unit && m.owner_id === owner && m.from_manager !== asManager) m.read_at ??= new Date().toISOString();
+    this.commit();
   }
   async issuePhoto(d: IssueDetail) { return d.photo_data ?? null; }
   async track() { /* Demo zählt keine Besuche */ }

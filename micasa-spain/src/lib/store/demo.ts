@@ -3,7 +3,7 @@ import type { Doc, Profile, Snapshot, Tables } from "../types";
 import { demoSnapshot } from "./demo-data";
 import { StoreError, type Row, type Store } from "./types";
 
-const KEY = "micasa-demo-v1";
+const KEY = "micasa-demo-v2";
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 function files<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
@@ -21,7 +21,7 @@ function files<T>(mode: IDBTransactionMode, run: (s: IDBObjectStore) => IDBReque
 }
 
 const DEFAULTS = {
-  properties: { address: "", municipality: "", purchase_date: null, purchase_price: null, market_value: null, cadastral_reference: "", cadastral_value: null, cadastral_revision_year: null, ownership_percent: 100, size_sqm: null, ownership_structure: "sole", rental_status: "own_use", manager_contact: "", community_contact: "", image_path: null },
+  properties: { address: "", municipality: "", country: "ES", purchase_date: null, purchase_price: null, market_value: null, cadastral_reference: "", cadastral_value: null, cadastral_revision_year: null, ownership_percent: 100, size_sqm: null, ownership_structure: "sole", rental_status: "own_use", manager_contact: "", community_contact: "", image_path: null },
   documents: { property_id: null, category: "other", analysis: null, analysis_status: "none", analysis_locale: null, reviewed_at: null },
   tasks: { property_id: null, document_id: null, notes: "", category: "other", due_date: null, amount: null, remind_days: 14, source_key: null, done_at: null },
   expenses: { property_id: null, document_id: null, title: "" },
@@ -82,7 +82,7 @@ export class DemoStore implements Store {
   async analyze(): Promise<Doc> { throw new StoreError("demo_ai"); }
   async deleteAccount() {
     await files("readwrite", (s) => s.clear());
-    localStorage.removeItem(KEY); localStorage.removeItem("micasa-demo-community-v2");
+    localStorage.removeItem(KEY); localStorage.removeItem("micasa-demo-community-v3");
     this.data = demoSnapshot();
   }
   async checkout(): Promise<string> { throw new StoreError("demo_billing"); }

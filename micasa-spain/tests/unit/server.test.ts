@@ -68,5 +68,5 @@ describe("Stripe", () => {
 it("Erinnerung nennt Datum und Betrag und verhindert Zeilenumbrüche im Titel", () => {
   const t = { ...demoSnapshot("2026-12-28").tasks[1], title: "Hausgeld\nBcc: x", due_date: "2027-01-02" };
   const m = buildMail("a@example.com", "de", [t], "https://example.com");
-  expect(m.subject).toBe("MiCasa Spain: Eine Frist steht an"); expect(m.text).toContain("- 02.01.2027: Hausgeld Bcc: x (285,00\u00a0€)");
+  expect(m.subject).toBe("Hausly: Eine Frist steht an"); expect(m.text).toContain("- 02.01.2027: Hausgeld Bcc: x (285,00\u00a0€)");
 });

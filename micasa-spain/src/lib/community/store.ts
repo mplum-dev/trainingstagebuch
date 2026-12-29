@@ -19,6 +19,8 @@ export interface CommunityStore {
   markRead(communityId: string, announcementId: string): Promise<void>;
   /** Legt eine Schadensmeldung an. Liefert false, wenn nur das Foto nicht gespeichert werden konnte. */
   reportIssue(issue: NewIssue, photo: Blob | null): Promise<boolean>;
+  /** Setzt die Nachrichten der Gegenseite auf gelesen. */
+  readMessages(unitId: string, ownerId: string, asManager: boolean): Promise<void>;
   issuePhoto(detail: IssueDetail): Promise<string | null>;
   track(communityId: string, kind: "visit" | "statement"): Promise<void>;
   translate(communityId: string, from: Locale, text: NewsText): Promise<Partial<Record<Locale, NewsText>>>;

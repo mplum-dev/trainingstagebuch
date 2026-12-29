@@ -18,7 +18,7 @@
 - Plattformkonten sehen Firmen, aber keine Anlagen, Eigentümer oder Buchungen
 - Einladungen: siehe [docs/COMMUNITIES.md](docs/COMMUNITIES.md)
 - Forderungen und Zahlungen sind unveränderlich, jede Änderung steht im Protokoll
-- An die KI geht nur der Text einer Mitteilung, Schadensmeldung oder Antwort, nie Eigentümer, Einheiten oder Salden. Schreibt jemand Namen hinein, würden sie mitgeschickt; bei Texten der Verwaltung warnt die Oberfläche davor
+- An die KI geht nur der Text einer Mitteilung, Nachricht, Schadensmeldung oder Antwort, nie Eigentümer, Einheiten oder Salden. Schreibt jemand Namen hinein, würden sie mitgeschickt; bei Texten der Verwaltung warnt die Oberfläche davor
 
 ## KI und Dokumente
 

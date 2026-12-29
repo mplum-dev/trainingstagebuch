@@ -9,7 +9,7 @@ export async function statementPdf(o: { community: string; unit: string; owner: 
   const pdf = await PDFDocument.create(), regular = await pdf.embedFont(StandardFonts.Helvetica), bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const set = new Set(regular.getCharacterSet()), clean = (s: string) => [...s.normalize("NFC")].map((c) => (set.has(c.codePointAt(0)!) ? c : c === "\u202f" ? " " : "?")).join("");
   const W = 595, H = 842, M = 50, ink = rgb(0.09, 0.14, 0.12), soft = rgb(0.36, 0.4, 0.37), green = rgb(0.09, 0.29, 0.23);
-  pdf.setTitle(clean(`${o.labels.title} ${o.unit}`)); pdf.setCreator("MiCasa Spain");
+  pdf.setTitle(clean(`${o.labels.title} ${o.unit}`)); pdf.setCreator("Hausly");
   let page = pdf.addPage([W, H]), y = H - M;
   const fit = (s: string, f: PDFFont, size: number, width: number) => { let t = clean(s); if (f.widthOfTextAtSize(t, size) <= width) return t; while (t && f.widthOfTextAtSize(t + "…", size) > width) t = t.slice(0, -1); return t + "…"; };
   const put = (s: string, x: number, size: number, f = regular, color = ink, width = W - M - x) => page.drawText(fit(s, f, size, width), { x, y, size, font: f, color });

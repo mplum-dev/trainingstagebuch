@@ -32,7 +32,7 @@ export default function Units() {
       const rows: string[][] = [];
       // Auch bei einem Abbruch gehen schon erzeugte Links nicht verloren.
       try { for (const { o, unit } of waiting) rows.push([unit, o.owner_name, o.email, inviteLink(await s.inviteOwner(o.id))]); }
-      finally { if (rows.length) download("micasa-einladungen.csv", toCsv([[t("u.unit"), t("u.owner"), t("u.email"), t("in.link")], ...rows]), "text/csv;charset=utf-8"); }
+      finally { if (rows.length) download("hausly-einladungen.csv", toCsv([[t("u.unit"), t("u.owner"), t("u.email"), t("in.link")], ...rows]), "text/csv;charset=utf-8"); }
     }), t("u.inviteAllDone"));
     setBusy(false);
   };

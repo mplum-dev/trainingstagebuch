@@ -1,6 +1,6 @@
-# MiCasa Spain
+# Hausly
 
-Verwaltung, Fristen und Steuern für Eigentümer einer Immobilie in Spanien. Erste Zielgruppe: deutschsprachige Eigentümer auf Mallorca.
+Verbindet Eigentümer und Hausverwaltungen in Europa: Nachrichten, Schäden, Hausgeld, Fristen. Früher „MiCasa Spain“, deshalb heißt der Ordner noch so. Länder mit Euro, Oberfläche auf Deutsch, Englisch und Spanisch. Steuerhilfe gibt es nur für Spanien.
 
 **Stand: MVP in Entwicklung.** Nicht für echte Kundendaten freigegeben. Was dafür fehlt, steht unten unter „Vor dem Livegang“.
 
@@ -15,7 +15,7 @@ Verwaltung, Fristen und Steuern für Eigentümer einer Immobilie in Spanien. Ers
 | KI-Übersetzung und -Auswertung | programmiert, **nur mit nachgestellter KI getestet** |
 | Modelo 210 in sieben Schritten, Eigennutzung und Vermietung | fertig als Schätzung, **nicht steuerlich abgenommen** |
 | Begleitete Abgabe des Modelo 210 in sechs Schritten | fertig, **das amtliche Formular wurde noch nie ausgefüllt** |
-| Verwaltung von Gemeinschaften: Einheiten, Hausgeld, Import, Mitteilungen, Zahlungserinnerungen, Schadensmeldungen | in der Demo nutzbar, gegen lokales Supabase getestet, für echte Anlagen ausgeschaltet |
+| Verwaltung von Gemeinschaften: Einheiten, Hausgeld, Import, Mitteilungen, Zahlungserinnerungen, Schadensmeldungen, Nachrichten | in der Demo nutzbar, gegen lokales Supabase getestet, für echte Anlagen ausgeschaltet |
 | Stripe-Abos | programmiert, **noch nie gegen Stripe ausgeführt** |
 | Erinnerungen per E-Mail | Logik getestet, **Versand über Resend noch nie ausgeführt** |
 
@@ -60,7 +60,7 @@ npm run test:e2e     # Browser: Handy, iPad, Desktop
 Nur die Demo als statische Dateien, etwa für GitHub Pages:
 
 ```bash
-NEXT_PUBLIC_BASE_PATH=/trainingstagebuch/micasa npm run build:demo   # Ergebnis in .next-demo
+NEXT_PUBLIC_BASE_PATH=/trainingstagebuch/hausly npm run build:demo   # Ergebnis in .next-demo
 ```
 
 Der Demo-Build überschreibt auch `.next`. Danach vor `npm start` erneut `npm run build` ausführen.

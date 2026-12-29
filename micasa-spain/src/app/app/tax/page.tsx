@@ -16,6 +16,7 @@ export default function Tax() {
     <div className="mx-auto max-w-3xl">
       <h1 className="text-3xl">{t("tax.title")}</h1>
       <p className="mt-3 mb-6 max-w-prose text-lg text-muted">{t("tax.intro")}</p>
+      <p className="mb-6 rounded-2xl bg-sand p-4">{t("tax.onlySpain")}</p>
       <Button asChild size="lg"><Link href="/app/tax/modelo-210"><Plus aria-hidden />{t("tax.new")}</Link></Button>
       <Card className="mt-6">
         <CardTitle>{t("tax.mine")}</CardTitle>

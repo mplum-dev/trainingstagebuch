@@ -1,6 +1,6 @@
 # Gemeinschaften und Hausverwaltungen
 
-Erweitert MiCasa um Eigentümergemeinschaften. Die privaten Funktionen bleiben unverändert und getrennt. Die Verwaltung bleibt für die amtlichen Unterlagen verantwortlich; MiCasa ergänzt ihre Buchhaltung und ersetzt sie nicht.
+Erweitert Hausly um Eigentümergemeinschaften. Die privaten Funktionen bleiben unverändert und getrennt. Die Verwaltung bleibt für die amtlichen Unterlagen verantwortlich; Hausly ergänzt ihre Buchhaltung und ersetzt sie nicht.
 
 ## Stand
 
@@ -10,7 +10,8 @@ Erweitert MiCasa um Eigentümergemeinschaften. Die privaten Funktionen bleiben u
 | 2 Finanzen | Hausgeld, Sonderumlagen, Zahlungen, Import aus Excel und CSV, Salden, Kontoauszug als PDF, Haushalt | gebaut und getestet |
 | 3 Austausch | Mitteilungen in drei Sprachen, geplant, mit Lesestand | gebaut, Übersetzung **nur mit nachgestellter KI getestet** |
 | 3 Austausch | Zahlungserinnerungen mit Freigabe, gemeldete Zahlungen, Schadensmeldungen mit Foto und Stand | gebaut, gegen lokales Supabase getestet, Versand macht die Verwaltung selbst |
-| 3 Austausch | Dokumente der Gemeinschaft, allgemeine Anfragen, Versand per E-Mail, Push, Versammlungen | **offen** |
+| 3 Austausch | Direkte Nachrichten zwischen Eigentümer und Verwaltung | gebaut, gegen lokales Supabase getestet, ohne Benachrichtigung per E-Mail |
+| 3 Austausch | Dokumente der Gemeinschaft, Versand per E-Mail, Push, Versammlungen | **offen** |
 | 4 Vertrieb | Abrechnung je Einheit, eigenes Erscheinungsbild, KI-Assistenten, WhatsApp Business | **offen** |
 
 Für echte Gemeinschaften ist der Bereich ausgeschaltet. `NEXT_PUBLIC_COMMUNITY_LIVE=true` zeigt ihn an. Eine Hausverwaltung anlegen kann nur, wer in `platform_admins` steht; diese Zeile trägt man direkt in der Datenbank ein.
@@ -25,6 +26,7 @@ companies ─< communities ─< buildings ─< units ─< ownerships >─ Konto
                  ├─< budget_lines, community_expenses
                  ├─< payment_reminders, payment_notices (je Einheit)
                  ├─< issues ── issue_details (privat)
+                 ├─< messages (je Einheit und Person)
                  └─< invitations, import_batches, community_activity, community_audit
 ```
 
@@ -50,6 +52,7 @@ companies ─< communities ─< buildings ─< units ─< ownerships >─ Konto
 | „Ich habe überwiesen“ | – | erledigen | erledigen | – | für eigene Einheit |
 | Schaden an Gemeinschaftsflächen | – | alles, antworten | alles, antworten | Ort, Art, Stand, Antwort | Ort, Art, Stand, Antwort |
 | Schaden in der Wohnung, jede Beschreibung und jedes Foto | – | lesen | lesen | – | nur eigene |
+| Nachrichten | – | lesen, schreiben | lesen, schreiben | – | nur das eigene Gespräch |
 | Protokoll | – | lesen | lesen | – | – |
 
 Hausverwaltung, Verwalter und Plattform brauchen die Anmeldung in zwei Schritten. Ohne sie liefert die Datenbank keine Daten. Wer mehrere Rollen hat, bekommt die Rechte aller. Durchgesetzt wird das in Postgres, die Oberfläche blendet nur aus.
@@ -61,6 +64,14 @@ Hausverwaltung, Verwalter und Plattform brauchen die Anmeldung in zwei Schritten
 ## Schadensmeldungen
 
 `issues` enthält, was bei Gemeinschaftsflächen alle sehen dürfen. Beschreibung, Foto, Einheit und Person liegen getrennt in `issue_details`. Angelegt wird beides nur über `report_issue`, höchstens zehnmal je Person und Tag. Fotos werden im Browser verkleinert und verlieren dabei Aufnahmeort und Kameradaten. Übersetzt wird erst, wenn die Verwaltung darauf tippt.
+
+## Nachrichten
+
+Ein Gespräch gehört zu einer Einheit und einer Person, Miteigentümer sehen es nicht. Der Wortlaut ist unveränderlich, die Verwaltung darf nur Übersetzungen eingegangener Nachrichten ablegen. „Gelesen“ setzt allein die Gegenseite über `read_messages`. Eigentümer schreiben höchstens 30 Nachrichten am Tag. Mit dem Konto einer Person verschwinden auch ihre Nachrichten. Wer in der Verwaltung geschrieben hat, wird nicht festgehalten.
+
+## Länder
+
+Anlage und Immobilie haben ein Land (`src/lib/countries.ts`, nur Länder mit Euro). Es steuert zurzeit allein, ob die spanische Steuerhilfe erscheint. Regeln anderer Länder für Hausgeld, Versammlungen oder Steuern sind nicht hinterlegt.
 
 ## Einladungen
 

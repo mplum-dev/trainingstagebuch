@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { CountrySelect } from "@/components/country-select";
 import { NewCommunity } from "@/components/community/new-community";
 import { InviteDialog, PageHead } from "@/components/community/parts";
 import { useToast } from "@/components/toast";
@@ -23,8 +24,8 @@ export default function AdminSettings() {
       <PageHead title={t("ad.settings")} />
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-2">
         <Card><CardTitle className="mb-4">{t("ad.community")}</CardTitle>
-          <form key={c.id} className="grid gap-4" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); attempt(() => run((s) => s.update("communities", c.id, { name: String(f.get("name")).trim(), municipality: String(f.get("town")).trim(), payment_info: String(f.get("pay")).trim() })), t("c.saved")); }}>
-            <Input label={t("ad.communityName")} name="name" defaultValue={c.name} required maxLength={120} /><Input label={t("ad.municipality")} name="town" defaultValue={c.municipality} maxLength={120} /><Textarea label={t("cg.payment")} hint={t("cg.paymentHint")} name="pay" rows={4} defaultValue={c.payment_info} maxLength={1000} /><Button type="submit" className="justify-self-start">{t("c.save")}</Button>
+          <form key={c.id} className="grid gap-4" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); attempt(() => run((s) => s.update("communities", c.id, { name: String(f.get("name")).trim(), country: String(f.get("country")), municipality: String(f.get("town")).trim(), payment_info: String(f.get("pay")).trim() })), t("c.saved")); }}>
+            <Input label={t("ad.communityName")} name="name" defaultValue={c.name} required maxLength={120} /><Input label={t("ad.municipality")} name="town" defaultValue={c.municipality} maxLength={120} /><CountrySelect value={c.country} /><Textarea label={t("cg.payment")} hint={t("cg.paymentHint")} name="pay" rows={4} defaultValue={c.payment_info} maxLength={1000} /><Button type="submit" className="justify-self-start">{t("c.save")}</Button>
           </form>
         </Card>
         {metrics && <Card><CardTitle>{t("cg.metrics")}</CardTitle><dl className="mt-2 divide-y">{(["invited", "activated", "active30", "statements", "reads"] as const).map((k) => <div key={k} className="flex justify-between gap-4 py-3"><dt>{t(`cg.${k}`)}</dt><dd className="num font-semibold">{metrics[k]}</dd></div>)}</dl></Card>}

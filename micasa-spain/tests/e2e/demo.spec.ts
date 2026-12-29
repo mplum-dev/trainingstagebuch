@@ -112,9 +112,11 @@ test("Aufgabe anlegen, prüfen, erledigen, löschen", async ({ page }) => {
 
 test("Immobilie anlegen und Sprache wechseln", async ({ page }) => {
   await page.goto("/app/properties?edit=new");
-  await page.getByLabel("Name", { exact: true }).fill("Finca Muster"); await page.getByLabel("Ihr Anteil in Prozent").fill("33,33"); await page.getByLabel("Katasterwert in Euro").fill("120.500");
+  await page.getByLabel("Name", { exact: true }).fill("Finca Muster"); await page.getByLabel("Land", { exact: true }).selectOption("PT"); await page.getByLabel("Ihr Anteil in Prozent").fill("33,33"); await page.getByLabel("Katasterwert in Euro").fill("120.500");
   await page.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("heading", { name: "Finca Muster" })).toBeVisible(); await expect(page.getByText(/120\.500/)).toBeVisible();
+  // Außerhalb Spaniens keine spanische Steuerhilfe
+  await page.goto("/app/tax/modelo-210"); const choice = page.getByLabel("Immobilie", { exact: true }); await expect(choice).toBeVisible(); await expect(choice).not.toContainText("Finca Muster");
   await page.goto("/app/settings");
   await page.getByLabel("Sprache", { exact: true }).selectOption("es");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ajustes"); await expect(page.locator("html")).toHaveAttribute("lang", "es");

@@ -23,11 +23,12 @@ export default function Landing() {
       <main>
         <section className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="grid gap-6 pt-6 pb-8 sm:pt-10 lg:grid-cols-[1.25fr_1fr] lg:items-end lg:gap-16">
-            <h1 className="rise text-[clamp(2.6rem,8.2vw,5.25rem)] leading-[1.02] tracking-[-0.035em]">{t("l.title")}</h1>
+            <h1 className="rise text-[clamp(2rem,10vw,4.25rem)] leading-[1.02] tracking-[-0.035em]">{t("l.title")}</h1>
             <div className="rise [animation-delay:80ms]">
               <p className="max-w-prose text-lg text-muted">{t("l.text")}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Button asChild size="lg"><Link href="/app" onClick={enterDemo}>{t("l.demo")}</Link></Button>
+                <Button asChild size="lg" variant="outline"><Link href="/admin" onClick={enterDemo}>{t("l.adminDemo")}</Link></Button>
                 {supabaseConfigured && <Button asChild size="lg" variant="secondary"><Link href="/auth">{t("a.signIn")}</Link></Button>}
               </div>
             </div>
@@ -41,6 +42,12 @@ export default function Landing() {
           </div>
         </section>
 
+        <section className="mx-auto mt-24 max-w-6xl px-5 sm:px-8">
+          <h2 className="text-3xl sm:text-4xl">{t("l.adminTitle")}</h2>
+          <p className="mt-5 max-w-prose text-lg text-muted">{t("l.adminText")}</p>
+          <Button asChild size="lg" variant="secondary" className="mt-6"><Link href="/admin" onClick={enterDemo}>{t("l.adminDemo")}</Link></Button>
+        </section>
+
         <section className="mx-auto mt-24 grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:items-center lg:gap-16">
           <div>
             <h2 className="text-3xl sm:text-4xl">{t("l.mail")}</h2>
@@ -49,12 +56,6 @@ export default function Landing() {
           <div className="rounded-[2rem] bg-sand p-5 sm:p-10">
             <Image src={`${base}/demo/carta-comunidad.png`} alt={t("d.original")} width={1240} height={1560} unoptimized className="mx-auto w-full max-w-sm rounded-md shadow-xl" />
           </div>
-        </section>
-
-        <section className="mx-auto mt-24 max-w-6xl px-5 sm:px-8">
-          <h2 className="text-3xl sm:text-4xl">{t("l.adminTitle")}</h2>
-          <p className="mt-5 max-w-prose text-lg text-muted">{t("l.adminText")}</p>
-          <Button asChild size="lg" variant="secondary" className="mt-6"><Link href="/admin" onClick={enterDemo}>{t("l.adminDemo")}</Link></Button>
         </section>
 
         <section className="mt-24 bg-[#17493a] py-20 text-[#f7f4ee]">

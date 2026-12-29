@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# MiCasa Spain
+# Hausly
 
 - Oberfläche auf Deutsch in Sie-Form. Jeder Text steht in `src/messages/index.ts` oder `community.ts` als `[de, en, es]`; ein Test prüft Vollständigkeit und Platzhalter.
 - Alle Daten laufen über `useData()`. Dahinter liegt die Schnittstelle `Store` mit `SupabaseStore` und `DemoStore`. Neue Funktionen in beiden umsetzen oder in der Demo offen als nicht verfügbar zeigen.

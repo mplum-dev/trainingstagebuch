@@ -225,11 +225,32 @@ describe.skipIf(!url)("Eigentümergemeinschaften", () => {
     await root.storage.from("issues").remove([path]);
   });
 
+  it("Nachrichten: nur die Person selbst und ihre Verwaltung, Wortlaut unveränderlich", async () => {
+    const m = (unit_id: string, owner_id: string, from_manager: boolean, x = {}) => ({ community_id: community, unit_id, owner_id, from_manager, body: "Geheim", locale: "de", ...x }), send = (u: U, r: object) => u.db.from("messages").insert(r);
+    expect((await send(ben, m(u2, ben.id, false))).error).toBeNull(); expect((await send(admin, m(u2, ben.id, true, { texts: { es: "Secreto" } }))).error).toBeNull();
+    for (const [u, r, why] of [[ben, m(u1, ben.id, false), "fremde Einheit"], [ben, m(u2, heir.id, false), "fremder Name"], [ben, m(u2, ben.id, true), "als Verwaltung"], [anna, m(u1, anna.id, false), "früher Eigentümer"], [rival, m(u2, ben.id, true), "fremde Verwaltung"], [chair, m(u2, ben.id, true), "Vorsitz"], [admin, m(u2, heir.id, true), "Person ohne diese Einheit"], [ben, m(u2, ben.id, false, { community_id: other }), "fremde Anlage"], [ben, m(u2, ben.id, false, { read_at: "2026-01-01" }), "selbst gelesen"]] as const) expect((await send(u, r)).error, why).toBeTruthy();
+    expect((await createClient(url, anon, opt).from("messages").select("id")).data ?? []).toEqual([]);
+    for (const u of [heir, chair, anna, rival, platform]) expect(await rows(u, "messages"), u.email).toEqual([]);
+    expect(await rows(ben, "messages")).toHaveLength(2); expect(await rows(admin, "messages")).toHaveLength(2);
+    // Gelesen setzt nur die Gegenseite
+    const read = async () => Object.fromEntries((await rows(admin, "messages")).map((x) => [x.from_manager ? "verwaltung" : "ben", Boolean(x.read_at)])), mark = (u: U, p_manager: boolean) => u.db.rpc("read_messages", { p_unit: u2, p_owner: ben.id, p_manager });
+    for (const u of [heir, rival, chair]) { await mark(u, true); await mark(u, false); } await mark(ben, true);
+    expect(await read()).toEqual({ verwaltung: false, ben: false });
+    await mark(admin, true); expect(await read()).toEqual({ verwaltung: false, ben: true });
+    await mark(ben, false); expect(await read()).toEqual({ verwaltung: true, ben: true });
+    // Übersetzen darf die Verwaltung nur Eingegangenes, ändern und löschen niemand
+    expect((await admin.db.from("messages").update({ texts: { es: "Hola" } }).eq("from_manager", false).select()).data).toHaveLength(1);
+    expect((await admin.db.from("messages").update({ texts: { es: "x" } }).eq("from_manager", true).select()).data).toEqual([]); expect((await ben.db.from("messages").update({ texts: { es: "x" } }).eq("unit_id", u2).select()).data).toEqual([]);
+    for (const u of [ben, admin]) { expect((await u.db.from("messages").update({ body: "anders" }).eq("unit_id", u2)).error, u.email).toBeTruthy(); expect((await u.db.from("messages").delete().eq("unit_id", u2)).error, u.email).toBeTruthy(); }
+    expect((await send(ben, Array.from({ length: 29 }, () => m(u2, ben.id, false)))).error).toBeNull(); expect((await send(ben, m(u2, ben.id, false))).error?.message).toBe("message_limit");
+  });
+
   it("Konto löschen entfernt den Zugang, die Buchungen der Anlage bleiben", async () => {
     await root.auth.admin.deleteUser(ben.id);
     expect(ok(await admin.db.from("ownerships").select("user_id").eq("id", o2).single()).user_id).toBeNull();
     expect(ok(await admin.db.from("charges").select("id").eq("unit_id", u2))).toHaveLength(1);
     const left = await rows(admin, "issue_details"); expect(left).toHaveLength(10); expect(left.every((d) => d.user_id === null)).toBe(true);
+    expect(await rows(admin, "messages"), "Nachrichten verschwinden mit dem Konto").toEqual([]);
   });
 
   it("Übersetzungen sind je Anlage und Monat begrenzt", async () => {

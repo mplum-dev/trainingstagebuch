@@ -7,11 +7,11 @@ import "./globals.css";
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 export const metadata: Metadata = {
-  title: { default: "MiCasa Spain", template: "%s · MiCasa Spain" },
-  description: "Verwaltung, Fristen und Steuern für Ihre Immobilie in Spanien.",
+  title: { default: "Hausly", template: "%s · Hausly" },
+  description: "Nachrichten, Schäden, Hausgeld und Fristen für Eigentümer und Hausverwaltungen in Europa.",
   manifest: `${base}/manifest.webmanifest`,
   icons: { icon: `${base}/icons/icon-192.png`, apple: `${base}/icons/icon-180.png` },
-  appleWebApp: { capable: true, title: "MiCasa", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Hausly", statusBarStyle: "default" },
 };
 export const viewport: Viewport = {
   viewportFit: "cover",

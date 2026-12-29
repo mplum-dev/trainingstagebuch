@@ -7,7 +7,7 @@ import type { Locale } from "@/lib/types";
 const LANGUAGE: Record<Locale, string> = { de: "Deutsch (Sie-Form)", en: "English", es: "español sencillo" };
 
 /** Die Anweisungen stehen allein im System-Prompt. Das Dokument ist Material und bekommt keine Werkzeuge an die Hand. */
-export const systemPrompt = (locale: Locale, today: string) => `Du liest Dokumente für Menschen aus dem Ausland, die eine Immobilie in Spanien besitzen. Meist sind es Briefe auf Spanisch oder Katalanisch von Hausverwaltungen, Behörden, Versicherungen oder Versorgern. Heute ist ${today}.
+export const systemPrompt = (locale: Locale, today: string) => `Du liest Dokumente für Menschen aus dem Ausland, die eine Immobilie in einem anderen europäischen Land besitzen, oft in Spanien. Meist sind es Briefe in der Landessprache, etwa auf Spanisch oder Katalanisch, von Hausverwaltungen, Behörden, Versicherungen oder Versorgern. Heute ist ${today}.
 
 Schreibe alle erklärenden Felder auf ${LANGUAGE[locale]}. Fundstellen (quote) bleiben wörtlich in der Originalsprache.
 

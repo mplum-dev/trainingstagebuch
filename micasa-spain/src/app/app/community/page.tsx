@@ -1,17 +1,21 @@
 "use client";
 import { Mail, Phone } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
 import { BudgetView } from "@/components/community/budget";
 import { OwnerIssues } from "@/components/community/issues";
+import { Conversation } from "@/components/community/messages";
 import { OwnerReminder, PaidNotice } from "@/components/community/owing";
 import { pick, Stat, StatementButton, StatusBadge } from "@/components/community/parts";
+import { Shortcuts } from "@/components/community/shortcuts";
 import { useToast } from "@/components/toast";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { CommunityProvider, useCommunity, useCommunityData } from "@/lib/community/context";
 import { accounts, cents } from "@/lib/community/ledger";
+import { unread as waiting } from "@/lib/community/messages";
 import { LANGUAGE, newsText } from "@/lib/community/news";
 import { isManager, type Announcement } from "@/lib/community/types";
 import { useI18n } from "@/lib/i18n";
@@ -41,7 +45,9 @@ function Community() {
   const { t, locale } = useI18n();
   const { access, data, store, select } = useCommunity();
   const [picked, setPicked] = useState("");
-  const id = data?.community.id;
+  const id = data?.community.id, go = useSearchParams().get("go");
+  // Vom Schnellzugriff direkt zum richtigen Abschnitt
+  useEffect(() => { if (id && go) document.getElementById(go)?.scrollIntoView({ block: "start" }); }, [id, go]);
   useEffect(() => { if (id) void store.track(id, "visit").catch(() => {}); }, [id, store]);
   if (!data) return <><h1 className="mb-6 text-3xl">{t("nav.community")}</h1><Card><p className="text-lg">{t("o.noUnit")}</p></Card></>;
   const now = today(), year = Number(now.slice(0, 4)), { community, company, totals } = data;
@@ -60,9 +66,10 @@ function Community() {
         </div>
       </div>
       {a && <OwnerReminder account={a} />}
+      <div className="mb-5"><Shortcuts count={{ message: waiting(data, false), news: news.filter((n) => !read.has(n.id)).length }} /></div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[1.25fr_1fr]">
         {a ? (
-          <Card>
+          <Card id="account" className="scroll-mt-4">
             <p className="text-muted">{t("o.balance")}</p>
             <p className="num mt-1 text-5xl font-semibold tracking-tight">{money(a.outstanding, locale)}</p>
             <p className="mt-2">{a.outstanding === 0 ? t("o.settled") : t("o.year", { year, charged: sum("amount"), paid: sum("paid") })}</p>
@@ -72,8 +79,10 @@ function Community() {
             <PaidNotice key={a.unit.id} account={a} />
           </Card>
         ) : totals ? <Card><p>{t("cr.president")}</p></Card> : <Card><p className="text-lg">{t("o.noUnit")}</p></Card>}
-        <Card><CardTitle>{t("ad.news")}</CardTitle>{news.length ? <ul className="mt-2 divide-y">{news.slice(0, 10).map((n) => <NewsItem key={n.id} a={n} unread={!read.has(n.id)} />)}</ul> : <p className="mt-2 text-muted">{t("n.none")}</p>}</Card>
-        <Card><CardTitle>{t("i.title")}</CardTitle><OwnerIssues unit={a?.unit.id ?? null} /></Card>
+        {a && <Card id="message" className="scroll-mt-4"><CardTitle>{t("ms.title")}</CardTitle><p className="mt-1 mb-5 text-muted">{t("ms.intro")}</p>
+          <Conversation key={a.unit.id} unit={a.unit.id} owner={access.userId} list={data.messages.filter((m) => m.unit_id === a.unit.id).sort((x, y) => x.created_at.localeCompare(y.created_at))} manager={false} /></Card>}
+        <Card id="news" className="scroll-mt-4"><CardTitle>{t("ad.news")}</CardTitle>{news.length ? <ul className="mt-2 divide-y">{news.slice(0, 10).map((n) => <NewsItem key={n.id} a={n} unread={!read.has(n.id)} />)}</ul> : <p className="mt-2 text-muted">{t("n.none")}</p>}</Card>
+        <Card id="report" className="scroll-mt-4"><CardTitle>{t("i.title")}</CardTitle><OwnerIssues key={go} unit={a?.unit.id ?? null} start={go === "report"} /></Card>
         {a && <Card><CardTitle>{t("f.charges")}</CardTitle><ul className="mt-2 divide-y">{[...a.charges].reverse().map((c) => (
           <li key={c.id} className="flex items-center justify-between gap-4 py-3"><div className="min-w-0"><p className="font-medium">{c.title}</p><p className="num text-sm text-muted">{t("f.due")} {date(c.due_date, locale)}</p></div><div className="grid shrink-0 justify-items-end gap-1"><span className="num font-medium">{money(c.amount, locale)}</span><StatusBadge status={c.status} /></div></li>
         ))}</ul>{!a.charges.length && <p className="mt-2 text-muted">{t("f.none")}</p>}
@@ -90,5 +99,5 @@ function Community() {
 }
 export default function CommunityPage() {
   const { t } = useI18n();
-  return <CommunityProvider view="owner" fallback={(state, retry) => state === "loading" ? <p role="status" className="text-muted">{t("c.loading")}</p> : <div className="grid justify-items-start gap-4"><p role="alert">{t("c.loadError")}</p><Button onClick={retry}>{t("c.retry")}</Button></div>}><Community /></CommunityProvider>;
+  return <CommunityProvider view="owner" fallback={(state, retry) => state === "loading" ? <p role="status" className="text-muted">{t("c.loading")}</p> : <div className="grid justify-items-start gap-4"><p role="alert">{t("c.loadError")}</p><Button onClick={retry}>{t("c.retry")}</Button></div>}><Suspense><Community /></Suspense></CommunityProvider>;
 }

@@ -3,6 +3,7 @@ import { ChevronRight, FileText } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Shortcuts } from "@/components/community/shortcuts";
 import { MonthChart } from "@/components/charts";
 import { TaskEditor } from "@/components/editors";
 import { PropertyImage } from "@/components/property-image";
@@ -13,13 +14,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardTitle } from "@/components/ui/card";
 import { UploadButton } from "@/components/upload-button";
 import { useData } from "@/lib/data";
+import { COMMUNITY_LIVE } from "@/lib/flags";
 import { useI18n } from "@/lib/i18n";
 import { date, expenseSummary, money, percent, prioritize, suggestDeclarations, today, urgency } from "@/lib/logic";
 import type { Task } from "@/lib/types";
 
 export default function Dashboard() {
   const { t, locale } = useI18n();
-  const { snap, save, addDocument } = useData();
+  const { snap, save, addDocument, store } = useData();
   const router = useRouter();
   const { attempt } = useToast();
   const [edit, setEdit] = useState<Partial<Task> | null>(null);
@@ -61,6 +63,7 @@ export default function Dashboard() {
           {main.market_value != null && snap.properties.length === 1 && <p className="sm:text-right"><span className="num block text-2xl font-semibold tracking-tight">{money(main.market_value, locale, 0)}</span><span className="text-sm opacity-80">{t("home.value")}</span></p>}
         </div>
       </header>
+      {(COMMUNITY_LIVE || store.mode === "demo") && <div className="xl:col-span-2"><Shortcuts /></div>}
 
       <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5">
       <Card>

@@ -26,6 +26,8 @@ export type Property = {
   name: string;
   address: string;
   municipality: string;
+  /** Zweistelliger Ländercode. Steuerhilfe gibt es nur für ES. */
+  country: string;
   purchase_date: string | null;
   purchase_price: number | null;
   market_value: number | null;

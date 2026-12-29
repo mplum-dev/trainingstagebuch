@@ -1,5 +1,5 @@
 "use client";
-import { BellRing, Building2, ChartColumn, FileUp, HandCoins, Megaphone, PiggyBank, Settings, UserRound, Wrench } from "lucide-react";
+import { BellRing, Building2, ChartColumn, FileUp, HandCoins, Megaphone, MessagesSquare, PiggyBank, Settings, UserRound, Wrench } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
@@ -11,14 +11,17 @@ import { NewCommunity } from "@/components/community/new-community";
 import { InviteDialog } from "@/components/community/parts";
 import { Logo } from "@/components/villa";
 import { CommunityProvider, useCommunity } from "@/lib/community/context";
+import { unread } from "@/lib/community/messages";
 import { isManager } from "@/lib/community/types";
 import { enterDemo, isDemo, leaveDemo } from "@/lib/data";
 import { COMMUNITY_LIVE } from "@/lib/flags";
 import { useI18n } from "@/lib/i18n";
 
 const NAV = [
-  { href: "/admin", key: "ad.home", icon: ChartColumn }, { href: "/admin/units", key: "ad.units", icon: Building2 }, { href: "/admin/fees", key: "ad.fees", icon: HandCoins }, { href: "/admin/reminders", key: "ad.reminders", icon: BellRing }, { href: "/admin/issues", key: "ad.issues", icon: Wrench },
-  { href: "/admin/import", key: "ad.import", icon: FileUp }, { href: "/admin/news", key: "ad.news", icon: Megaphone }, { href: "/admin/budget", key: "ad.budget", icon: PiggyBank }, { href: "/admin/settings", key: "ad.settings", icon: Settings },
+  { group: null, items: [{ href: "/admin", key: "ad.home", icon: ChartColumn }] },
+  { group: "ad.gTalk", items: [{ href: "/admin/messages", key: "ms.title", icon: MessagesSquare }, { href: "/admin/issues", key: "ad.issues", icon: Wrench }, { href: "/admin/news", key: "ad.news", icon: Megaphone }] },
+  { group: "ad.gMoney", items: [{ href: "/admin/fees", key: "ad.fees", icon: HandCoins }, { href: "/admin/reminders", key: "ad.reminders", icon: BellRing }, { href: "/admin/budget", key: "ad.budget", icon: PiggyBank }] },
+  { group: "ad.gBase", items: [{ href: "/admin/units", key: "ad.units", icon: Building2 }, { href: "/admin/import", key: "ad.import", icon: FileUp }, { href: "/admin/settings", key: "ad.settings", icon: Settings }] },
 ] as const;
 
 function NewCompany() {
@@ -46,6 +49,7 @@ function Shell({ children }: { children: ReactNode }) {
   // Auf dem Handy den aktiven Menüpunkt ins Bild holen
   const nav = useRef<HTMLElement>(null);
   useEffect(() => { const n = nav.current, a = n?.querySelector<HTMLElement>("[aria-current]"); if (n && a) n.scrollLeft = a.offsetLeft - n.offsetLeft - (n.clientWidth - a.clientWidth) / 2; }, [path]);
+  const count: Record<string, number> = data ? { "/admin/messages": unread(data, true), "/admin/issues": data.issues.filter((i) => i.status === "new").length, "/admin/reminders": data.payment_notices.filter((n) => n.status === "open").length } : {};
   const managed = access.communities.filter((c) => isManager(c.role));
   const chooser = managed.length > 1 ? (
     <select aria-label={t("ad.community")} value={data?.community.id} onChange={(e) => select(e.target.value)} className="min-h-11 w-full rounded-xl border bg-surface px-3">{managed.map((c) => <option key={c.community.id} value={c.community.id}>{c.community.name}</option>)}</select>
@@ -59,17 +63,22 @@ function Shell({ children }: { children: ReactNode }) {
         </aside>
       )}
       <div className="mx-auto max-w-[90rem] lg:grid lg:grid-cols-[15rem_1fr]">
-        <aside className="sticky top-0 z-20 border-b bg-bg px-4 pt-4 lg:flex lg:h-dvh lg:flex-col lg:gap-6 lg:border-0 lg:px-5 lg:py-7">
+        <aside className="sticky top-0 z-20 border-b bg-bg px-4 pt-4 lg:flex lg:h-dvh lg:flex-col lg:gap-5 lg:overflow-y-auto lg:border-0 lg:px-5 lg:py-7">
           <div className="flex items-center justify-between gap-3 lg:grid lg:justify-start lg:gap-1"><Link href="/admin" className="rounded-lg"><Logo /></Link><span className="text-sm text-muted">{t("ad.area")}</span></div>
           <div className="mt-3 lg:mt-0">{chooser}</div>
           {data && (
-            <nav ref={nav} aria-label={t("nav.main")} className="-mx-4 mt-2 flex gap-1 overflow-x-auto px-4 pb-2 lg:mx-0 lg:mt-0 lg:grid lg:px-0">
-              {NAV.map(({ href, key, icon: Icon }) => (
-                <Link key={href} href={href} aria-current={active(href) ? "page" : undefined} className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl px-3.5 text-muted hover:bg-sand aria-[current]:bg-tint aria-[current]:font-medium aria-[current]:text-green"><Icon className="hidden size-5 lg:block" aria-hidden />{t(key)}</Link>
+            <nav ref={nav} aria-label={t("nav.main")} className="-mx-4 mt-2 flex gap-1 overflow-x-auto px-4 pb-2 lg:shrink-0 lg:overflow-visible lg:mx-0 lg:mt-0 lg:grid lg:px-0">
+              {NAV.map(({ group, items }) => (
+                <div key={group ?? "home"} className="flex shrink-0 gap-1 lg:grid lg:gap-0.5">
+                  {group && <p className="hidden px-3.5 pt-3 pb-1 text-sm text-muted lg:block">{t(group)}</p>}
+                  {items.map(({ href, key, icon: Icon }) => (
+                    <Link key={href} href={href} aria-current={active(href) ? "page" : undefined} className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl px-3.5 text-muted hover:bg-sand aria-[current]:bg-tint aria-[current]:font-medium aria-[current]:text-green"><Icon className="hidden size-5 lg:block" aria-hidden />{t(key)}{count[href] > 0 && <span className="num grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-xs font-semibold text-bg lg:ml-auto" aria-label={t("ad.waiting", { n: count[href] })}>{count[href]}</span>}</Link>
+                  ))}
+                </div>
               ))}
             </nav>
           )}
-          <Link href="/app/community" className="hidden min-h-11 items-center gap-2.5 rounded-xl px-3.5 text-muted hover:bg-sand lg:mt-auto lg:flex"><UserRound className="size-5" aria-hidden />{t("ad.ownerView")}</Link>
+          <Link href="/app/community" className="hidden min-h-11 shrink-0 items-center gap-2.5 rounded-xl px-3.5 text-muted hover:bg-sand lg:mt-auto lg:flex"><UserRound className="size-5" aria-hidden />{t("ad.ownerView")}</Link>
         </aside>
         <main id="main" tabIndex={-1} className="min-w-0 px-4 pt-6 pb-16 outline-none sm:px-8 lg:pt-9">
           {data ? children : (

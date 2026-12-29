@@ -30,6 +30,7 @@ function Wizard() {
   const year = Number(q.get("year"));
   if (!PLANS[snap.plan].tax) return <Notice text={t("e.limit_tax")} href="/app/settings" label={t("s.plan")} />;
   if (!snap.properties.length) return <Notice text={t("p.none")} href="/app/properties?edit=new" label={t("p.new")} />;
+  if (property ? property.country !== "ES" : !snap.properties.some((p) => p.country === "ES")) return <Notice text={t("tax.onlySpain")} href="/app/tax" label={t("tax.title")} />;
   if (!property || !TAX_RULES[year] || property.ownership_structure === "company") return <Choose />;
   const saved = snap.tax_declarations.find((d) => d.property_id === property.id && d.tax_year === year);
   return <Steps key={property.id + year} property={property} year={year} saved={saved} />;
@@ -52,7 +53,8 @@ function Choose() {
   const { t } = useI18n();
   const { snap } = useData();
   const router = useRouter();
-  const [property, setProperty] = useState(snap.properties[0].id);
+  const list = snap.properties.filter((p) => p.country === "ES");
+  const [property, setProperty] = useState(list[0].id);
   // Vorschlag: das jüngste Jahr, dessen Frist läuft
   const now = today();
   const [year, setYear] = useState(SUPPORTED_YEARS.find((y) => now >= TAX_RULES[y].ownUse.from) ?? SUPPORTED_YEARS[0]);
@@ -61,7 +63,7 @@ function Choose() {
   return (
     <Frame step={0} title={t("tax.s0")}>
       <form className="grid gap-5" onSubmit={(e) => { e.preventDefault(); if (!company) router.push(`/app/tax/modelo-210?property=${property}&year=${year}`); }}>
-        <Select label={t("c.property")} value={property} onChange={(e) => setProperty(e.target.value)}>{snap.properties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select>
+        <Select label={t("c.property")} value={property} onChange={(e) => setProperty(e.target.value)}>{list.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</Select>
         <Select label={t("tax.year")} value={year} hint={t("tax.year2027")} onChange={(e) => setYear(Number(e.target.value))}>{SUPPORTED_YEARS.map((y) => <option key={y}>{y}</option>)}</Select>
         {company && <p role="alert" className="text-danger">{t("tax.company")}</p>}
         {exists && <p className="rounded-xl bg-tint px-4 py-3">{t("tax.exists")}</p>}

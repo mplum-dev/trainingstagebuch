@@ -15,7 +15,7 @@ const COPY: Record<Locale, { subject: (n: number) => string; intro: string; outr
 export function buildMail(to: string, locale: Locale, tasks: Task[], url: string): Mail {
   const c = COPY[locale];
   const lines = tasks.map((t) => `- ${date(t.due_date!, locale)}: ${t.title.replace(/\s+/g, " ")}${t.amount ? ` (${money(t.amount, locale)})` : ""}`);
-  return { to, subject: `MiCasa Spain: ${c.subject(tasks.length)}`, text: `${c.intro}\n\n${lines.join("\n")}\n\n${c.outro}\n${url}/app/tasks` };
+  return { to, subject: `Hausly: ${c.subject(tasks.length)}`, text: `${c.intro}\n\n${lines.join("\n")}\n\n${c.outro}\n${url}/app/tasks` };
 }
 
 /** Einmal je Aufgabe erinnern. Markiert wird erst nach erfolgreichem Versand. */

@@ -41,7 +41,7 @@ test("Vom Konto bis zur Löschung", async ({ page }) => {
 
   await test.step("Immobilie anlegen", async () => {
     await page.getByRole("link", { name: "Immobilie anlegen" }).click();
-    await page.getByLabel("Name", { exact: true }).fill("Casa Prueba"); await page.getByLabel("Katasterwert in Euro").fill("100000");
+    await page.getByLabel("Name", { exact: true }).fill("Casa Prueba"); await page.getByLabel("Land", { exact: true }).selectOption("ES"); await page.getByLabel("Katasterwert in Euro").fill("100000");
     await page.getByRole("button", { name: "Speichern" }).click();
     await expect(page.getByRole("heading", { name: "Casa Prueba" })).toBeVisible();
   });
@@ -91,7 +91,7 @@ test("Vom Konto bis zur Löschung", async ({ page }) => {
   await test.step("Daten herunterladen und Konto löschen", async () => {
     await page.goto("/app/settings");
     const [dl] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Meine Daten herunterladen" }).click()]);
-    expect(dl.suggestedFilename()).toBe("micasa-daten.json");
+    expect(dl.suggestedFilename()).toBe("hausly-daten.json");
     await page.getByRole("button", { name: "Konto löschen" }).click(); await page.getByRole("button", { name: "Endgültig löschen?" }).click();
     await expect(page).toHaveURL("http://localhost:3000/");
     expect((await db.from("documents").select("id").eq("user_id", id)).data).toEqual([]);

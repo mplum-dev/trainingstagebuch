@@ -19,10 +19,10 @@ test("Eigentümer sieht nur das eigene Konto", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Wartung des Schwimmbads" })).toBeVisible();
   await expect(page.getByText("Corte de agua"), "geplante Mitteilung").toHaveCount(0);
   await expect(page.locator("main")).not.toContainText("611");
-  await page.getByRole("button", { name: "Original anzeigen" }).first().click();
+  await page.locator("#news").getByRole("button", { name: "Original anzeigen" }).first().click();
   await expect(page.getByRole("heading", { name: "Mantenimiento de la piscina" })).toBeVisible();
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Kontoauszug als PDF" }).click()]);
-  expect(file.suggestedFilename()).toBe("micasa-634-2026-12-28.pdf");
+  expect(file.suggestedFilename()).toBe("hausly-634-2026-12-28.pdf");
   expect(readFileSync(await file.path()).subarray(0, 5).toString()).toBe("%PDF-");
 });
 
@@ -71,6 +71,7 @@ test("Hausgeld festlegen und Mitteilung veröffentlichen", async ({ page }) => {
 test("Erinnerung: Verwaltung gibt frei, Eigentümer meldet Zahlung, Verwaltung bestätigt", async ({ page }) => {
   await page.goto("/admin/reminders");
   const dialog = page.getByRole("dialog"), all = page.getByRole("checkbox", { name: /^Einheit/ });
+  await all.first().waitFor();
   for (let i = 0, n = await all.count(); i < n; i++) if (await all.nth(i).isEnabled()) await all.nth(i).uncheck();
   await expect(page.getByRole("button", { name: "Erinnerungen vorbereiten (0)" })).toBeDisabled();
   await page.getByRole("checkbox", { name: "Einheit 634" }).check(); await page.getByRole("button", { name: "Erinnerungen vorbereiten (1)" }).click();
@@ -104,4 +105,29 @@ test("Schaden melden: Hinweis auf vorhandene Meldung, Foto, Antwort der Verwaltu
   await dialog.getByLabel("Ihre Antwort").fill("Wir sichern das heute."); await dialog.getByRole("button", { name: "Speichern" }).click(); await expect(dialog).toHaveCount(0);
   await page.goto("/app/community"); const mine = page.getByRole("listitem").filter({ hasText: "Ein Ziegel ist lose." });
   await expect(mine).toContainText("Wir sichern das heute."); await expect(mine).toContainText("In Arbeit");
+});
+
+test("Nachrichten: schreiben, antworten, gelesen, mit Schnellzugriff", async ({ page }) => {
+  await page.goto("/app"); await page.getByRole("navigation", { name: "Schnellzugriff" }).getByRole("link", { name: "Nachricht schreiben" }).click();
+  await expect(page.getByText(/Der Schlüssel ist diese Woche fertig/)).toBeVisible(); await expect(page.locator("main")).not.toContainText("unsere Flüge");
+  await page.getByLabel("Ihre Nachricht").fill("Vielen Dank, wir holen ihn ab."); await page.getByRole("button", { name: "Senden" }).click();
+  await expect(page.getByText("Vielen Dank, wir holen ihn ab.")).toBeVisible();
+  await page.goto("/admin/messages"); await page.getByRole("link", { name: /634 Demo-Eigentümer/ }).click();
+  await expect(page.getByRole("list", { name: "Bisherige Nachrichten" }).getByText("Vielen Dank, wir holen ihn ab.")).toBeVisible();
+  await page.getByLabel("Ihre Nachricht").fill("Gern, bis bald."); await page.getByRole("button", { name: "Senden" }).click(); await expect(page.getByText("Gern, bis bald.").first()).toBeVisible();
+  await page.goto("/app/community?go=message"); await expect(page.getByText("Gern, bis bald.")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Vielen Dank, wir holen ihn ab." }).getByText("Gelesen")).toBeVisible();
+});
+
+test("Verwaltung schreibt in der Sprache des Eigentümers", async ({ page }) => {
+  await page.goto("/admin/messages"); await page.getByRole("button", { name: "Neue Nachricht" }).click();
+  const dialog = page.getByRole("dialog"); const value = await dialog.locator("option").filter({ hasText: "311" }).getAttribute("value"); await dialog.getByLabel("Eigentümer").selectOption(value!); await dialog.getByRole("button", { name: "Weiter" }).click();
+  await expect(page.getByText("Diese Person liest auf English.", { exact: false })).toBeVisible();
+  await page.getByLabel("Ihre Nachricht").fill("Guten Tag"); await page.getByLabel(/^English/).fill("Hello"); await page.getByRole("button", { name: "Senden" }).click();
+  await expect(page.getByRole("list", { name: "Bisherige Nachrichten" }).getByText("Guten Tag")).toBeVisible();
+});
+
+test("Schnellzugriff öffnet die Schadensmeldung", async ({ page }) => {
+  await page.goto("/app"); await page.getByRole("link", { name: "Schaden melden" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Wo?")).toBeVisible();
 });

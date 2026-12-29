@@ -55,7 +55,7 @@ function SettingsPage() {
         <CardTitle>{t("s.privacy")}</CardTitle>
         <SwitchRow label={t("s.ai")} text={t("s.aiText")} checked={Boolean(profile.ai_consent_at)} disabled={!live} onChange={(v) => attempt(() => saveProfile({ ai_consent_at: v ? new Date().toISOString() : null }))} />
         {live && <Select wrap="max-w-sm py-3" label={t("s.retention")} hint={t("s.retentionText")} value={profile.retention_months ?? ""} onChange={(e) => attempt(() => saveProfile({ retention_months: Number(e.target.value) || null }), t("c.saved"))}><option value="">{t("s.never")}</option>{[5, 7, 10].map((n) => <option key={n} value={n * 12}>{t("s.years", { n })}</option>)}</Select>}
-        <div className="py-3"><Button variant="secondary" onClick={() => download("micasa-daten.json", JSON.stringify({ exported_at: new Date().toISOString(), ...snap }, null, 2), "application/json")}>{t("s.export")}</Button><p className="mt-2 text-sm text-muted">{t("s.exportText")}</p></div>
+        <div className="py-3"><Button variant="secondary" onClick={() => download("hausly-daten.json", JSON.stringify({ exported_at: new Date().toISOString(), ...snap }, null, 2), "application/json")}>{t("s.export")}</Button><p className="mt-2 text-sm text-muted">{t("s.exportText")}</p></div>
         <div className="border-t pt-4"><p className="mb-2 text-sm text-muted">{t(live ? "s.deleteText" : "s.resetText")}</p><DeleteButton label={t(live ? "s.delete" : "s.resetDemo")} onDelete={() => attempt(async () => { await store.deleteAccount(); if (live) router.replace("/"); else location.reload(); })} /></div>
       </Card>
       <section>
@@ -82,7 +82,7 @@ function Security() {
     // Abgebrochene Einrichtungen aufräumen, sonst lehnt Supabase eine neue ab.
     const { data: list } = await mfa.listFactors();
     for (const f of list?.all ?? []) if (f.status === "unverified") await mfa.unenroll({ factorId: f.id });
-    const { data, error } = await mfa.enroll({ factorType: "totp", issuer: "MiCasa Spain" });
+    const { data, error } = await mfa.enroll({ factorType: "totp", issuer: "Hausly" });
     if (error) throw error;
     setSetup({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
   });
